@@ -36,6 +36,12 @@ export default function Navbar() {
               Lost &amp; Found
             </Link>
             <Link
+              to="/impact"
+              className="text-sm text-gray-600 hover:text-emerald-600"
+            >
+              Impact
+            </Link>
+            <Link
               to="/my-listings"
               className="text-sm text-gray-600 hover:text-emerald-600"
             >

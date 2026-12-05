@@ -82,6 +82,34 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.reporterId == request.auth.uid;
     }
 
+    // ---------- Impact events: one per sold item / returned report ----------
+    // Written in the same batch that marks the item sold or the report returned.
+    // getAfter() checks that the item or report really ended up in that state and
+    // belongs to the writer; the fixed document id stops anything being counted twice.
+    match /impact/{eventId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(
+             ['kind', 'refId', 'userId', 'category', 'hostelBlock', 'listingType', 'createdAt'])
+        && request.resource.data.keys().hasAll(
+             ['kind', 'refId', 'userId', 'category', 'hostelBlock', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.refId is string
+        && (
+          (request.resource.data.kind == 'item'
+            && eventId == 'item_' + request.resource.data.refId
+            && getAfter(/databases/$(database)/documents/items/$(request.resource.data.refId)).data.status == 'sold'
+            && getAfter(/databases/$(database)/documents/items/$(request.resource.data.refId)).data.ownerId == request.auth.uid)
+          ||
+          (request.resource.data.kind == 'return'
+            && eventId == 'return_' + request.resource.data.refId
+            && getAfter(/databases/$(database)/documents/lostFound/$(request.resource.data.refId)).data.status == 'returned'
+            && getAfter(/databases/$(database)/documents/lostFound/$(request.resource.data.refId)).data.reporterId == request.auth.uid)
+        );
+      allow update, delete: if false;
+    }
+
     // ---------- Direct chats: private to the two participants ----------
     match /chats/{chatId} {
       allow read: if signedIn() && request.auth.uid in resource.data.participants;

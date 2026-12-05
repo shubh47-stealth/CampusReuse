@@ -9,6 +9,7 @@ import {
   serverTimestamp,
   updateDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "../firebase/config";
 
@@ -81,8 +82,24 @@ export async function getReport(reportId) {
   return snap.exists() ? { id: snap.id, ...snap.data() } : null;
 }
 
-export function markReturned(reportId) {
-  return updateDoc(doc(db, "lostFound", reportId), { status: "returned" });
+export async function markReturned(reportId) {
+  const reportRef = doc(db, "lostFound", reportId);
+  const snap = await getDoc(reportRef);
+  if (!snap.exists()) throw new Error("Report not found");
+  const report = snap.data();
+
+  // Close the report and record one impact event together (counted once per report)
+  const batch = writeBatch(db);
+  batch.update(reportRef, { status: "returned" });
+  batch.set(doc(db, "impact", `return_${reportId}`), {
+    kind: "return",
+    refId: reportId,
+    userId: report.reporterId,
+    category: report.category,
+    hostelBlock: report.hostelBlock,
+    createdAt: serverTimestamp(),
+  });
+  return batch.commit();
 }
 
 export function deleteReport(reportId) {
