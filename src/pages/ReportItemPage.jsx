@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { LF_CATEGORIES, createReport } from "../services/lostFoundService";
 import { MAX_IMAGE_BYTES, uploadImage } from "../services/imageService";
+import { analyzeReport } from "../services/aiService";
 
 const inputClass =
   "w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500";
@@ -81,7 +82,15 @@ export default function ReportItemPage() {
         }
       }
 
-      await createReport(currentUser, profile, { ...form, imageUrl });
+      // AI tags help match lost and found reports; if the AI is down the report is still created
+      const tags = await analyzeReport({
+        title: form.title,
+        description: form.description,
+        category: form.category,
+        imageUrl,
+      });
+
+      await createReport(currentUser, profile, { ...form, imageUrl, tags });
       navigate("/lost-found");
     } catch (err) {
       console.error(err);
@@ -233,6 +242,10 @@ export default function ReportItemPage() {
                 className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 file:px-3 file:py-2 file:cursor-pointer"
               />
             )}
+            <p className="text-xs text-gray-400 mt-2">
+              Reports are analysed by Google&apos;s Gemini AI to suggest matches. Please don&apos;t
+              upload photos that show ID cards, names or other personal details.
+            </p>
           </div>
 
           <button
@@ -240,7 +253,7 @@ export default function ReportItemPage() {
             disabled={submitting}
             className="w-full rounded-lg bg-emerald-600 text-white font-medium py-2.5 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed transition"
           >
-            {submitting ? "Submitting..." : "Submit report"}
+            {submitting ? "Submitting and analysing..." : "Submit report"}
           </button>
         </form>
       </div>

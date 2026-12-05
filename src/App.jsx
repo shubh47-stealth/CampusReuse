@@ -6,6 +6,7 @@ import InboxPage from "./pages/InboxPage";
 import MyListingsPage from "./pages/MyListingsPage";
 import LostFoundPage from "./pages/LostFoundPage";
 import ReportItemPage from "./pages/ReportItemPage";
+import MatchesPage from "./pages/MatchesPage";
 import MarketplacePage from "./pages/MarketplacePage";
 import CreateItemPage from "./pages/CreateItemPage";
 import Navbar from "./components/Navbar";
@@ -47,6 +48,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <ReportItemPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/lost-found/matches/:reportId"
+          element={
+            <ProtectedRoute>
+              <MatchesPage />
             </ProtectedRoute>
           }
         />
