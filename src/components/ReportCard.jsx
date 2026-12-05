@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Search, MessageCircle, CheckCircle, Trash2, MapPin } from "lucide-react";
+import { Search, MessageCircle, CheckCircle, Trash2, MapPin, Sparkles } from "lucide-react";
 import { markReturned, deleteReport } from "../services/lostFoundService";
 
 function formatDate(dateString) {
@@ -70,7 +70,27 @@ export default function ReportCard({ report, currentUid }) {
           <p className="text-sm text-gray-600 mt-2 line-clamp-3">{report.description}</p>
         )}
 
+        {report.tags?.length > 0 && (
+          <div className="flex flex-wrap gap-1 mt-2">
+            {report.tags.map((tag) => (
+              <span key={tag} className="rounded-full bg-gray-100 text-gray-600 text-[11px] px-2 py-0.5">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+
         <p className="text-xs text-gray-400 mt-2">Reported by {report.reporterName}</p>
+
+        {isOwner && report.status === "open" && (
+          <Link
+            to={`/lost-found/matches/${report.id}`}
+            className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-emerald-600 hover:underline"
+          >
+            <Sparkles className="h-4 w-4" />
+            Find possible matches
+          </Link>
+        )}
 
         <div className="mt-auto pt-4 flex gap-2">
           {isOwner ? (

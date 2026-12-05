@@ -3,6 +3,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   onSnapshot,
   query,
   serverTimestamp,
@@ -26,7 +27,8 @@ export const REPORT_TYPES = ["lost", "found"];
 /**
  * Create a lost or found report.
  * `user` is the Firebase auth user, `profile` supplies name and hostel.
- * data: { type, title, description, category, location, date, imageUrl? }
+ * data: { type, title, description, category, location, date, imageUrl?, tags? }
+ * `tags` are the AI-generated descriptive tags (empty if the AI was unavailable).
  */
 export function createReport(user, profile, data) {
   return addDoc(collection(db, "lostFound"), {
@@ -40,6 +42,7 @@ export function createReport(user, profile, data) {
     location: (data.location || "").trim(),
     date: data.date, // YYYY-MM-DD
     imageUrl: data.imageUrl || null,
+    tags: Array.isArray(data.tags) ? data.tags.slice(0, 8) : [],
     status: "open",
     createdAt: serverTimestamp(),
   });
@@ -70,6 +73,12 @@ export function subscribeToReports(filters, onReports, onError) {
     },
     onError
   );
+}
+
+// One report by id (the rules allow it if it is open or you are the reporter)
+export async function getReport(reportId) {
+  const snap = await getDoc(doc(db, "lostFound", reportId));
+  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
 }
 
 export function markReturned(reportId) {
