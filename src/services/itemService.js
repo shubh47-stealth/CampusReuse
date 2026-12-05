@@ -3,11 +3,13 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   onSnapshot,
   query,
   serverTimestamp,
   updateDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "../firebase/config";
 
@@ -89,8 +91,28 @@ export function subscribeToMyItems(uid, onItems, onError) {
   );
 }
 
-export function setItemStatus(itemId, status) {
-  return updateDoc(doc(db, "items", itemId), { status });
+export async function setItemStatus(itemId, status) {
+  const itemRef = doc(db, "items", itemId);
+  if (status !== "sold") return updateDoc(itemRef, { status });
+
+  // Marking as sold also records one impact event, in the same all-or-nothing write.
+  // The event id is fixed per item, so an item can only ever be counted once.
+  const snap = await getDoc(itemRef);
+  if (!snap.exists()) throw new Error("Item not found");
+  const item = snap.data();
+
+  const batch = writeBatch(db);
+  batch.update(itemRef, { status: "sold" });
+  batch.set(doc(db, "impact", `item_${itemId}`), {
+    kind: "item",
+    refId: itemId,
+    userId: item.ownerId,
+    category: item.category,
+    hostelBlock: item.hostelBlock,
+    listingType: item.listingType,
+    createdAt: serverTimestamp(),
+  });
+  return batch.commit();
 }
 
 export function deleteItem(itemId) {
