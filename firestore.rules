@@ -3,19 +3,34 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Moderators are users with a document at admins/{uid}.
+    // Rules forbid writing that collection, so only the Firebase console can add one.
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // The account's email address is on the college domain
+    function collegeEmail() {
+      return request.auth != null
+        && 'email' in request.auth.token
+        && request.auth.token.email.lower().matches('[^@]+@bmsce[.]ac[.]in');
+    }
+
+    // Full access: a VERIFIED college email, or an admin.
+    // Every rule below that says signedIn() is therefore college-only.
     function signedIn() {
-      return request.auth != null;
+      return request.auth != null
+        && ((collegeEmail() && request.auth.token.email_verified == true) || isAdmin());
     }
 
     function isSelf(uid) {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // Moderators are users with a document at admins/{uid}.
-    // Rules forbid writing that collection, so only the Firebase console can add one.
-    function isAdmin() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    // The account's own document, even before the email is verified
+    function isOwnAccount(uid) {
+      return request.auth != null && request.auth.uid == uid;
     }
 
     function isChatMember(chatId) {
@@ -24,20 +39,25 @@ service cloud.firestore {
     }
 
     // ---------- User profiles: private ----------
-    // Contains email, hostel block and room number, so only the owner can read it.
+    // Contains the email address, so only the owner can read it.
     match /users/{uid} {
-      allow read: if isSelf(uid);
-      allow create: if isSelf(uid) && request.resource.data.uid == uid;
-      allow update: if isSelf(uid) && request.resource.data.uid == uid;
+      // Own document only. Creating it works before verification so sign-up can finish,
+      // but only for college addresses (or an admin).
+      allow read: if isOwnAccount(uid);
+      allow create: if isOwnAccount(uid) && (collegeEmail() || isAdmin())
+                    && request.resource.data.uid == uid;
+      allow update: if isOwnAccount(uid) && request.resource.data.uid == uid;
       allow delete: if false;
     }
 
-    // ---------- Public profiles: name and hostel only ----------
-    // This is the contact privacy guard: email and room number never live here.
+    // ---------- Public profiles: name only ----------
+    // This is the contact privacy guard: the email never lives here.
+    // hostelBlock is still allowed so older profiles that have it can be rewritten.
     match /publicProfiles/{uid} {
       allow read: if signedIn();
-      allow create, update: if isSelf(uid)
+      allow create, update: if isOwnAccount(uid) && (collegeEmail() || isAdmin())
                             && request.resource.data.keys().hasOnly(['uid', 'fullName', 'hostelBlock'])
+                            && request.resource.data.keys().hasAll(['uid', 'fullName'])
                             && request.resource.data.uid == uid;
       allow delete: if false;
     }
@@ -101,9 +121,9 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(
-             ['kind', 'refId', 'userId', 'category', 'hostelBlock', 'listingType', 'createdAt'])
+             ['kind', 'refId', 'userId', 'category', 'listingType', 'createdAt'])
         && request.resource.data.keys().hasAll(
-             ['kind', 'refId', 'userId', 'category', 'hostelBlock', 'createdAt'])
+             ['kind', 'refId', 'userId', 'category', 'createdAt'])
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.createdAt == request.time
         && request.resource.data.refId is string
@@ -123,7 +143,7 @@ service cloud.firestore {
 
     // ---------- Admins: a user can only check whether they are one ----------
     match /admins/{uid} {
-      allow read: if isSelf(uid);
+      allow read: if isOwnAccount(uid);
       allow write: if false;
     }
 

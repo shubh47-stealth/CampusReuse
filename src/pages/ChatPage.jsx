@@ -106,9 +106,6 @@ export default function ChatPage() {
             <h1 className="font-semibold text-gray-900 truncate">
               {otherProfile?.fullName || "Chat"}
             </h1>
-            {otherProfile?.hostelBlock && (
-              <p className="text-xs text-gray-400 truncate">{otherProfile.hostelBlock}</p>
-            )}
           </div>
         </div>
 

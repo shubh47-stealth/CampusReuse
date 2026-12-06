@@ -39,7 +39,7 @@ export default function MatchesPage() {
     };
   }, [reportId, currentUser.uid]);
 
-  // Live list of open reports of the opposite type, from every hostel
+  // Live list of open reports of the opposite type, from across the campus
   useEffect(() => {
     if (!report) return;
     setCandidates(null);

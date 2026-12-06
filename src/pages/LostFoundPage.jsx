@@ -18,39 +18,32 @@ function makeMatcher(queryText) {
 }
 
 export default function LostFoundPage() {
-  const { currentUser, profile } = useAuth();
+  const { currentUser } = useAuth();
   const [tab, setTab] = useState("lost"); // "lost" | "found"
-  const [scope, setScope] = useState("all"); // "all" | "mine"
   const [search, setSearch] = useState("");
   const [lost, setLost] = useState(null); // null = still loading
   const [found, setFound] = useState(null);
   const [error, setError] = useState("");
 
-  const myHostel = profile?.hostelBlock;
-
   // Listen to both sections so a search can look in the other one too
   useEffect(() => {
-    // Wait for the profile so "my hostel" has a value
-    if (scope === "mine" && !myHostel) return;
-
     setLost(null);
     setFound(null);
     setError("");
 
-    const hostelBlock = scope === "mine" ? myHostel : undefined;
     const onError = (err) => {
       console.error("Reports listener error:", err);
       setError("Could not load reports.");
     };
 
-    const unsubLost = subscribeToReports({ type: "lost", hostelBlock }, setLost, onError);
-    const unsubFound = subscribeToReports({ type: "found", hostelBlock }, setFound, onError);
+    const unsubLost = subscribeToReports({ type: "lost" }, setLost, onError);
+    const unsubFound = subscribeToReports({ type: "found" }, setFound, onError);
 
     return () => {
       unsubLost();
       unsubFound();
     };
-  }, [scope, myHostel]);
+  }, []);
 
   const matches = makeMatcher(search);
   const searching = search.trim().length > 0;
@@ -116,16 +109,6 @@ export default function LostFoundPage() {
             Found{countLabel(filteredFound)}
           </button>
         </div>
-
-        <select
-          value={scope}
-          onChange={(e) => setScope(e.target.value)}
-          className="rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white"
-          aria-label="Hostel filter"
-        >
-          <option value="all">All hostels</option>
-          <option value="mine">My hostel{myHostel ? ` (${myHostel})` : ""}</option>
-        </select>
       </div>
 
       {error && (

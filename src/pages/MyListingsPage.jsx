@@ -22,7 +22,7 @@ function priceLabel(item) {
   return `₹${item.price}`;
 }
 
-export default function MylistingsPage() {
+export default function MyListingsPage() {
   const { currentUser } = useAuth();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -121,7 +121,7 @@ export default function MylistingsPage() {
                   </span>
                 </div>
                 <p className="text-xs text-gray-400 mt-0.5">
-                  {priceLabel(item)} · {item.category} · {item.hostelBlock}
+                  {priceLabel(item)} · {item.category}
                 </p>
               </div>
 

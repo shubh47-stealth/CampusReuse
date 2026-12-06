@@ -27,7 +27,7 @@ export const LISTING_TYPES = ["sell", "free", "swap"];
 
 /**
  * Create a listing. `user` is the Firebase auth user,
- * `publicProfile` supplies the seller name and hostel.
+ * `publicProfile` supplies the seller name.
  * data: { title, description, category, price, listingType, imageUrl? }
  */
 export async function createItem(user, publicProfile, data) {
@@ -36,7 +36,6 @@ export async function createItem(user, publicProfile, data) {
   return addDoc(collection(db, "items"), {
     ownerId: user.uid,
     ownerName: publicProfile.fullName,
-    hostelBlock: publicProfile.hostelBlock,
     title: data.title.trim(),
     description: (data.description || "").trim(),
     category: data.category,
@@ -50,13 +49,12 @@ export async function createItem(user, publicProfile, data) {
 
 /**
  * Live feed of active items, newest first.
- * filters: { hostelBlock?, category? }
+ * filters: { category? }
  * The status filter is required by the security rules.
  * Sorting happens here instead of in the query so no composite index is needed.
  */
 export function subscribeToItems(filters, onItems, onError) {
   const constraints = [where("status", "==", "active")];
-  if (filters?.hostelBlock) constraints.push(where("hostelBlock", "==", filters.hostelBlock));
   if (filters?.category) constraints.push(where("category", "==", filters.category));
 
   const q = query(collection(db, "items"), ...constraints);
@@ -108,8 +106,9 @@ export async function setItemStatus(itemId, status) {
     refId: itemId,
     userId: item.ownerId,
     category: item.category,
-    hostelBlock: item.hostelBlock,
-    listingType: item.listingType,
+    // A "sell" listing priced at ₹0 is really a giveaway, so count it as free
+    listingType:
+      item.listingType === "sell" && !(Number(item.price) > 0) ? "free" : item.listingType,
     createdAt: serverTimestamp(),
   });
   return batch.commit();

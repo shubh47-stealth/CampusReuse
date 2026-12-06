@@ -72,7 +72,6 @@ function FlagGroupCard({ group, adminUid, onError }) {
         <p className="text-xs text-gray-400 mt-1">
           {kindLabel}
           {owner ? ` · posted by ${owner}` : ""}
-          {target?.hostelBlock ? ` · ${target.hostelBlock}` : ""}
         </p>
 
         {target?.description && (

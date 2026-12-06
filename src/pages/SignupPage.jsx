@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { User, Mail, Lock, Building2, DoorOpen, UserPlus } from "lucide-react";
+import { User, Mail, Lock, UserPlus } from "lucide-react";
 import { signUp, friendlyAuthError } from "../services/authService";
+import { COLLEGE_DOMAIN, isCollegeEmail } from "../config/college";
 
 const inputClass =
   "w-full rounded-lg border border-gray-300 pl-10 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500";
@@ -26,8 +27,6 @@ export default function SignupPage() {
     fullName: "",
     email: "",
     password: "",
-    hostelBlock: "",
-    roomNumber: "",
   });
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -39,6 +38,11 @@ export default function SignupPage() {
     e.preventDefault();
     setError("");
 
+    if (!isCollegeEmail(form.email)) {
+      setError(`Please sign up with your @${COLLEGE_DOMAIN} email address.`);
+      return;
+    }
+
     if (form.password.length < 6) {
       setError("Password must be at least 6 characters.");
       return;
@@ -48,8 +52,6 @@ export default function SignupPage() {
     try {
       await signUp(form.email.trim(), form.password, {
         fullName: form.fullName.trim(),
-        hostelBlock: form.hostelBlock.trim(),
-        roomNumber: form.roomNumber.trim(),
       });
       navigate("/");
     } catch (err) {
@@ -64,7 +66,7 @@ export default function SignupPage() {
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8">
         <h1 className="text-2xl font-bold text-gray-900">Join CampusReuse</h1>
         <p className="text-sm text-gray-500 mt-1 mb-6">
-          Trade, sell and find items within your hostel
+          Trade, sell and find items around your college
         </p>
 
         {error && (
@@ -92,7 +94,7 @@ export default function SignupPage() {
             autoComplete="email"
             value={form.email}
             onChange={update("email")}
-            placeholder="you@college.edu"
+            placeholder={`you@${COLLEGE_DOMAIN}`}
           />
           <Field
             id="password"
@@ -105,26 +107,9 @@ export default function SignupPage() {
             placeholder="At least 6 characters"
           />
 
-          <div className="grid grid-cols-2 gap-4">
-            <Field
-              id="hostelBlock"
-              label="Hostel block"
-              icon={Building2}
-              type="text"
-              value={form.hostelBlock}
-              onChange={update("hostelBlock")}
-              placeholder="e.g. Block A"
-            />
-            <Field
-              id="roomNumber"
-              label="Room no."
-              icon={DoorOpen}
-              type="text"
-              value={form.roomNumber}
-              onChange={update("roomNumber")}
-              placeholder="e.g. 204"
-            />
-          </div>
+          <p className="text-xs text-gray-500">
+            Use your college email. We will send a link to confirm it.
+          </p>
 
           <button
             type="submit"

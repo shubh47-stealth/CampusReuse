@@ -75,7 +75,6 @@ export default function Navbar() {
             </Link>
             <span className="text-sm text-gray-600 hidden md:inline">
               {profile?.fullName || currentUser.displayName || currentUser.email}
-              {profile?.hostelBlock ? ` · ${profile.hostelBlock}` : ""}
             </span>
             <button
               onClick={handleLogout}

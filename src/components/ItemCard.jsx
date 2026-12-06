@@ -50,7 +50,7 @@ export default function ItemCard({ item, currentUid }) {
         </div>
 
         <p className="text-xs text-gray-400 mt-1">
-          {item.category} · {item.hostelBlock} · {item.ownerName}
+          {item.category} · {item.ownerName}
         </p>
 
         {item.description && (

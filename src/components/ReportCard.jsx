@@ -57,7 +57,7 @@ export default function ReportCard({ report, currentUid }) {
         </div>
 
         <p className="text-xs text-gray-400 mt-1">
-          {report.category} · {formatDate(report.date)} · {report.hostelBlock}
+          {report.category} · {formatDate(report.date)}
         </p>
 
         {report.location && (

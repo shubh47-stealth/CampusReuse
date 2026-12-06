@@ -27,7 +27,7 @@ export const REPORT_TYPES = ["lost", "found"];
 
 /**
  * Create a lost or found report.
- * `user` is the Firebase auth user, `profile` supplies name and hostel.
+ * `user` is the Firebase auth user, `profile` supplies the reporter name.
  * data: { type, title, description, category, location, date, imageUrl?, tags? }
  * `tags` are the AI-generated descriptive tags (empty if the AI was unavailable).
  */
@@ -35,7 +35,6 @@ export function createReport(user, profile, data) {
   return addDoc(collection(db, "lostFound"), {
     reporterId: user.uid,
     reporterName: profile.fullName,
-    hostelBlock: profile.hostelBlock,
     type: data.type,
     title: data.title.trim(),
     description: (data.description || "").trim(),
@@ -51,7 +50,7 @@ export function createReport(user, profile, data) {
 
 /**
  * Live feed of open reports of one type, newest first.
- * filters: { type, hostelBlock? }
+ * filters: { type }
  * The status filter is required by the security rules.
  * Sorting happens here so no composite index is needed.
  */
@@ -60,7 +59,6 @@ export function subscribeToReports(filters, onReports, onError) {
     where("status", "==", "open"),
     where("type", "==", filters.type),
   ];
-  if (filters.hostelBlock) constraints.push(where("hostelBlock", "==", filters.hostelBlock));
 
   const q = query(collection(db, "lostFound"), ...constraints);
 
@@ -96,7 +94,6 @@ export async function markReturned(reportId) {
     refId: reportId,
     userId: report.reporterId,
     category: report.category,
-    hostelBlock: report.hostelBlock,
     createdAt: serverTimestamp(),
   });
   return batch.commit();

@@ -130,9 +130,9 @@ export default function ImpactPage() {
               empty="Nothing marked as sold yet."
             />
             <BarList
-              title="Most active hostels"
-              rows={data.byHostel}
-              empty="No finished exchanges yet."
+              title="Lost items returned, by category"
+              rows={data.returnsByCategory}
+              empty="Nothing returned yet."
             />
           </div>
         </div>

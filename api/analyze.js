@@ -32,6 +32,19 @@ function readConfig() {
   return { cfg, missing };
 }
 
+// Only verified college addresses may use the AI (it costs Gemini quota).
+// EXTRA_ALLOWED_EMAILS is an optional comma-separated list for exceptions, such as an admin.
+function isAllowedUser(payload) {
+  if (payload.email_verified !== true || typeof payload.email !== "string") return false;
+  const email = payload.email.trim().toLowerCase();
+  if (email.endsWith("@bmsce.ac.in")) return true;
+  const extra = (process.env.EXTRA_ALLOWED_EMAILS || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return extra.includes(email);
+}
+
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const MAX_TAGS = 8;
 
@@ -58,7 +71,7 @@ function rateLimited(uid) {
   return false;
 }
 
-const SYSTEM_PROMPT = `You help match lost and found items at a college hostel.
+const SYSTEM_PROMPT = `You help match lost and found items at a college campus.
 Given a report (and maybe a photo), reply with up to ${MAX_TAGS} short lowercase tags that describe the item:
 what it is, its colour, brand or model, material, and any distinctive marks.
 Rules:
@@ -128,16 +141,19 @@ export default async function handler(req, res) {
   if (!token) return res.status(401).json({ error: "Sign in required" });
 
   let uid;
+  let allowed = false;
   try {
     const { payload } = await jwtVerify(token, JWKS, {
       issuer: `https://securetoken.google.com/${PROJECT_ID}`,
       audience: PROJECT_ID,
     });
     uid = payload.sub;
+    allowed = isAllowedUser(payload);
   } catch (err) {
     return res.status(401).json({ error: "Invalid login" });
   }
   if (!uid) return res.status(401).json({ error: "Invalid login" });
+  if (!allowed) return res.status(403).json({ error: "College accounts only" });
 
   if (rateLimited(uid)) {
     return res.status(429).json({ error: "Too many requests. Try again later." });
