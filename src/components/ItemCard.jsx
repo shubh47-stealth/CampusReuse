@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Package, MessageCircle, CheckCircle, Trash2 } from "lucide-react";
+import FlagButton from "./FlagButton";
 import { setItemStatus, deleteItem } from "../services/itemService";
 
 function priceLabel(item) {
@@ -84,6 +85,13 @@ export default function ItemCard({ item, currentUid }) {
             </Link>
           )}
         </div>
+
+        {!isOwner && (
+          <FlagButton
+            targetType="item"
+            target={{ id: item.id, title: item.title, ownerId: item.ownerId }}
+          />
+        )}
       </div>
     </div>
   );

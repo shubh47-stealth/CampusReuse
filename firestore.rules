@@ -11,6 +11,13 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    // Moderators are users with a document at admins/{uid}.
+    // Rules forbid writing that collection, so only the Firebase console can add one.
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
     function isChatMember(chatId) {
       return signedIn() &&
         request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
@@ -39,7 +46,8 @@ service cloud.firestore {
     // Queries must filter on status == 'active' to be allowed.
     match /items/{itemId} {
       allow read: if resource.data.status == 'active'
-                  || (signedIn() && resource.data.ownerId == request.auth.uid);
+                  || (signedIn() && resource.data.ownerId == request.auth.uid)
+                  || isAdmin();
       allow create: if signedIn()
                     && request.resource.data.ownerId == request.auth.uid
                     && request.resource.data.status == 'active'
@@ -54,7 +62,8 @@ service cloud.firestore {
                     && resource.data.status != 'sold'
                     && request.resource.data.ownerId == resource.data.ownerId
                     && request.resource.data.status in ['active', 'reserved', 'sold'];
-      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow delete: if (signedIn() && resource.data.ownerId == request.auth.uid)
+                    || isAdmin();
     }
 
     // ---------- Lost & Found reports: signed-in students only ----------
@@ -62,7 +71,8 @@ service cloud.firestore {
     match /lostFound/{reportId} {
       allow read: if signedIn()
                   && (resource.data.status == 'open'
-                      || resource.data.reporterId == request.auth.uid);
+                      || resource.data.reporterId == request.auth.uid
+                      || isAdmin());
       allow create: if signedIn()
                     && request.resource.data.reporterId == request.auth.uid
                     && request.resource.data.type in ['lost', 'found']
@@ -79,7 +89,8 @@ service cloud.firestore {
                     && resource.data.status == 'open'
                     && request.resource.data.reporterId == resource.data.reporterId
                     && request.resource.data.status in ['open', 'returned'];
-      allow delete: if signedIn() && resource.data.reporterId == request.auth.uid;
+      allow delete: if (signedIn() && resource.data.reporterId == request.auth.uid)
+                    || isAdmin();
     }
 
     // ---------- Impact events: one per sold item / returned report ----------
@@ -108,6 +119,44 @@ service cloud.firestore {
             && getAfter(/databases/$(database)/documents/lostFound/$(request.resource.data.refId)).data.reporterId == request.auth.uid)
         );
       allow update, delete: if false;
+    }
+
+    // ---------- Admins: a user can only check whether they are one ----------
+    match /admins/{uid} {
+      allow read: if isSelf(uid);
+      allow write: if false;
+    }
+
+    // ---------- Flags: students report listings, admins review them ----------
+    // The id is type_targetId_reporterUid, so a student can flag a target only once.
+    match /flags/{flagId} {
+      // resource == null lets a student look up a flag that does not exist yet
+      allow read: if signedIn()
+                  && (isAdmin() || resource == null || resource.data.reporterId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(
+             ['targetType', 'targetId', 'targetTitle', 'targetOwnerId', 'reporterId',
+              'reason', 'status', 'createdAt'])
+        && request.resource.data.keys().hasAll(
+             ['targetType', 'targetId', 'targetTitle', 'targetOwnerId', 'reporterId',
+              'reason', 'status', 'createdAt'])
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.targetType in ['item', 'report']
+        && request.resource.data.targetId is string
+        && flagId == request.resource.data.targetType + '_' + request.resource.data.targetId
+                     + '_' + request.auth.uid
+        && request.resource.data.reason in ['spam', 'inappropriate', 'scam', 'prohibited', 'other']
+        && request.resource.data.status == 'open'
+        && request.resource.data.targetTitle is string
+        && request.resource.data.targetTitle.size() <= 80
+        && request.resource.data.createdAt == request.time;
+      // Only an admin can close a flag, and only the status fields may change
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'resolvedBy', 'resolvedAt'])
+        && request.resource.data.status in ['resolved', 'dismissed']
+        && request.resource.data.resolvedBy == request.auth.uid;
+      allow delete: if false;
     }
 
     // ---------- Direct chats: private to the two participants ----------

@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Recycle, LogOut, MessageCircle } from "lucide-react";
+import { Recycle, LogOut, MessageCircle, ShieldCheck } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useIsAdmin } from "../hooks/useIsAdmin";
 import { useChats } from "../hooks/useChats";
 import { isUnread } from "../services/chatService";
 import { logOut } from "../services/authService";
@@ -9,6 +10,7 @@ export default function Navbar() {
   const { currentUser, profile } = useAuth();
   const { chats } = useChats();
   const navigate = useNavigate();
+  const { isAdmin } = useIsAdmin(currentUser?.uid);
 
   const unreadCount = currentUser
     ? chats.filter((c) => isUnread(c, currentUser.uid)).length
@@ -35,6 +37,15 @@ export default function Navbar() {
             >
               Lost &amp; Found
             </Link>
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="flex items-center gap-1 text-sm text-gray-600 hover:text-emerald-600"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Admin
+              </Link>
+            )}
             <Link
               to="/impact"
               className="text-sm text-gray-600 hover:text-emerald-600"
