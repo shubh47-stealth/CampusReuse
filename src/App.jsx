@@ -7,6 +7,7 @@ import MyListingsPage from "./pages/MyListingsPage";
 import LostFoundPage from "./pages/LostFoundPage";
 import ReportItemPage from "./pages/ReportItemPage";
 import MatchesPage from "./pages/MatchesPage";
+import AdminPage from "./pages/AdminPage";
 import ImpactPage from "./pages/ImpactPage";
 import MarketplacePage from "./pages/MarketplacePage";
 import CreateItemPage from "./pages/CreateItemPage";
@@ -57,6 +58,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <MatchesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminPage />
             </ProtectedRoute>
           }
         />

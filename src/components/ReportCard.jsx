@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Search, MessageCircle, CheckCircle, Trash2, MapPin, Sparkles } from "lucide-react";
+import FlagButton from "./FlagButton";
 import { markReturned, deleteReport } from "../services/lostFoundService";
 
 function formatDate(dateString) {
@@ -120,6 +121,13 @@ export default function ReportCard({ report, currentUid }) {
             </Link>
           )}
         </div>
+
+        {!isOwner && (
+          <FlagButton
+            targetType="report"
+            target={{ id: report.id, title: report.title, ownerId: report.reporterId }}
+          />
+        )}
       </div>
     </div>
   );
