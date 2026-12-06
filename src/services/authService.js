@@ -1,39 +1,48 @@
 import {
   createUserWithEmailAndPassword,
+  sendEmailVerification,
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
 } from "firebase/auth";
 import { doc, writeBatch, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../firebase/config";
+import { isCollegeEmail, COLLEGE_DOMAIN } from "../config/college";
 
 /**
- * Create an auth account and the matching users/{uid} Firestore document.
- * profileData: { fullName, hostelBlock, roomNumber }
+ * Create an auth account, the matching users/{uid} Firestore document, and send the
+ * verification email. Only college addresses are accepted.
+ * profileData: { fullName }
  */
-export async function signUp(email, password, { fullName, hostelBlock, roomNumber }) {
+export async function signUp(email, password, { fullName }) {
+  if (!isCollegeEmail(email)) {
+    const err = new Error("College email required");
+    err.code = "auth/college-email-required";
+    throw err;
+  }
+
   const cred = await createUserWithEmailAndPassword(auth, email, password);
   const user = cred.user;
 
   await updateProfile(user, { displayName: fullName });
 
-  // Write both documents together: the private profile (email, room number)
-  // and the public profile other students are allowed to see (name, hostel).
+  // Write both documents together: the private profile (with the email)
+  // and the public profile other students are allowed to see (name only).
   const batch = writeBatch(db);
   batch.set(doc(db, "users", user.uid), {
     uid: user.uid,
     fullName,
     email,
-    hostelBlock,
-    roomNumber,
     createdAt: serverTimestamp(),
   });
   batch.set(doc(db, "publicProfiles", user.uid), {
     uid: user.uid,
     fullName,
-    hostelBlock,
   });
   await batch.commit();
+
+  // The account only works once the student clicks the link in this email
+  await sendEmailVerification(user);
 
   return user;
 }
@@ -50,6 +59,8 @@ export function logOut() {
 // Turn Firebase error codes into messages a student can understand
 export function friendlyAuthError(err) {
   switch (err?.code) {
+    case "auth/college-email-required":
+      return `Please sign up with your @${COLLEGE_DOMAIN} email address.`;
     case "auth/email-already-in-use":
       return "An account with this email already exists.";
     case "auth/invalid-email":

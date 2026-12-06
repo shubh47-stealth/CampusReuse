@@ -75,9 +75,6 @@ export default function InboxPage() {
                     <div className="flex items-baseline justify-between gap-2">
                       <span className={`truncate ${unread ? "font-bold text-gray-900" : "font-medium text-gray-800"}`}>
                         {profile?.fullName || "Student"}
-                        {profile?.hostelBlock && (
-                          <span className="text-xs font-normal text-gray-400"> · {profile.hostelBlock}</span>
-                        )}
                       </span>
                       <span className="shrink-0 text-xs text-gray-400">
                         {formatTime(chat.lastMessageAt)}

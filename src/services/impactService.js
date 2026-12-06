@@ -8,7 +8,7 @@ import {
 import { db } from "../firebase/config";
 
 // Turn the list of impact events into the numbers shown on the Impact page.
-// Each event is { kind: 'item' | 'return', category, hostelBlock, listingType? }.
+// Each event is { kind: 'item' | 'return', category, listingType? }.
 export function summarizeImpact(events) {
   const count = (map, key) => {
     if (!key) return;
@@ -16,7 +16,7 @@ export function summarizeImpact(events) {
   };
 
   const byCategory = {};
-  const byHostel = {};
+  const returnsByCategory = {};
   const byListingType = { sell: 0, free: 0, swap: 0 };
   let itemsReused = 0;
   let itemsReturned = 0;
@@ -28,10 +28,8 @@ export function summarizeImpact(events) {
       if (e.listingType in byListingType) byListingType[e.listingType] += 1;
     } else if (e.kind === "return") {
       itemsReturned += 1;
-    } else {
-      continue;
+      count(returnsByCategory, e.category);
     }
-    count(byHostel, e.hostelBlock);
   }
 
   const toSorted = (map) =>
@@ -43,7 +41,7 @@ export function summarizeImpact(events) {
     itemsReused,
     itemsReturned,
     byCategory: toSorted(byCategory),
-    byHostel: toSorted(byHostel),
+    returnsByCategory: toSorted(returnsByCategory),
     byListingType,
   };
 }

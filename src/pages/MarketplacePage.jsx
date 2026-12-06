@@ -6,25 +6,18 @@ import { CATEGORIES, subscribeToItems } from "../services/itemService";
 import ItemCard from "../components/ItemCard";
 
 export default function MarketplacePage() {
-  const { currentUser, profile } = useAuth();
-  const [scope, setScope] = useState("mine"); // "mine" | "all"
+  const { currentUser } = useAuth();
   const [category, setCategory] = useState("");
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const myHostel = profile?.hostelBlock;
-
   useEffect(() => {
-    // Wait for the profile so "my hostel" has a value
-    if (scope === "mine" && !myHostel) return;
-
     setLoading(true);
     setError("");
 
     const unsubscribe = subscribeToItems(
       {
-        hostelBlock: scope === "mine" ? myHostel : undefined,
         category: category || undefined,
       },
       (list) => {
@@ -39,7 +32,7 @@ export default function MarketplacePage() {
     );
 
     return unsubscribe;
-  }, [scope, category, myHostel]);
+  }, [category]);
 
   return (
     <div className="max-w-6xl mx-auto p-6">
@@ -60,16 +53,6 @@ export default function MarketplacePage() {
       </div>
 
       <div className="flex flex-wrap gap-3 mb-6">
-        <select
-          value={scope}
-          onChange={(e) => setScope(e.target.value)}
-          className="rounded-lg border border-gray-300 px-3 py-2 text-sm bg-white"
-          aria-label="Hostel filter"
-        >
-          <option value="mine">My hostel{myHostel ? ` (${myHostel})` : ""}</option>
-          <option value="all">All hostels</option>
-        </select>
-
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}

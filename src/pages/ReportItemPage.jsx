@@ -120,7 +120,7 @@ export default function ReportItemPage() {
       <div className="bg-white rounded-2xl shadow-lg p-8">
         <h1 className="text-2xl font-bold text-gray-900">Report an item</h1>
         <p className="text-sm text-gray-500 mt-1 mb-6">
-          Reported from {profile?.hostelBlock || "your hostel"}
+          Describe it so the right person can recognise it
         </p>
 
         {error && (

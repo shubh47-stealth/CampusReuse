@@ -70,11 +70,6 @@ export function scoreMatch(a, b) {
     }
   }
 
-  // Same hostel: +5
-  if (a.hostelBlock && a.hostelBlock === b.hostelBlock) {
-    score += 5;
-    reasons.push("Same hostel");
-  }
 
   return { score: Math.min(100, score), reasons };
 }

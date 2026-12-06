@@ -1,11 +1,21 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useIsAdmin } from "../hooks/useIsAdmin";
+import { isCollegeEmail } from "../config/college";
+import VerifyEmailNotice from "./VerifyEmailNotice";
 
 export default function ProtectedRoute({ children }) {
   const { currentUser, loading } = useAuth();
   const location = useLocation();
 
-  if (loading) {
+  // Full access needs a verified college address. Admins are the exception.
+  const collegeEmail = Boolean(currentUser) && isCollegeEmail(currentUser.email);
+  const hasAccess = collegeEmail && currentUser.emailVerified;
+  const { isAdmin, loading: adminLoading } = useIsAdmin(
+    currentUser && !hasAccess ? currentUser.uid : null
+  );
+
+  if (loading || adminLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-gray-500">
         Loading...
@@ -17,5 +27,7 @@ export default function ProtectedRoute({ children }) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  return children;
+  if (hasAccess || isAdmin) return children;
+
+  return <VerifyEmailNotice user={currentUser} collegeEmail={collegeEmail} />;
 }
