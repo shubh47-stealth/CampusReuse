@@ -53,7 +53,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full rounded-lg border border-gray-300 pl-10 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                placeholder="you@college.edu"
+                placeholder="you@bmsce.ac.in"
               />
             </div>
           </div>
@@ -74,6 +74,11 @@ export default function LoginPage() {
                 className="w-full rounded-lg border border-gray-300 pl-10 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 placeholder="••••••••"
               />
+            </div>
+            <div className="mt-1 text-right">
+              <Link to="/forgot-password" className="text-sm text-emerald-600 hover:underline">
+                Forgot password?
+              </Link>
             </div>
           </div>
 

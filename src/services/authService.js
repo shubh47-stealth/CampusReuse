@@ -1,6 +1,7 @@
 import {
   createUserWithEmailAndPassword,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   updateProfile,
@@ -52,6 +53,13 @@ export async function logIn(email, password) {
   return cred.user;
 }
 
+// Email a password reset link. Firebase sends nothing if no account has this address,
+// and the caller shows the same message either way, so nobody can use this
+// to find out who has an account.
+export function sendPasswordReset(email) {
+  return sendPasswordResetEmail(auth, email);
+}
+
 export function logOut() {
   return signOut(auth);
 }
@@ -71,6 +79,8 @@ export function friendlyAuthError(err) {
     case "auth/wrong-password":
     case "auth/user-not-found":
       return "Incorrect email or password.";
+    case "auth/missing-email":
+      return "Please enter your email address.";
     case "auth/too-many-requests":
       return "Too many attempts. Please try again in a few minutes.";
     case "auth/network-request-failed":
