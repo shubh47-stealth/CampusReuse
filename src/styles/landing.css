@@ -1,0 +1,53 @@
+/* Landing page only. The font face itself is declared app-wide in styles/app.css. */
+.cr-landing {
+  font-family: "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.cr-landing h1,
+.cr-landing h2 {
+  text-wrap: balance;
+}
+
+.cr-landing p {
+  text-wrap: pretty;
+}
+
+.cr-landing ::selection {
+  background: #a7f3d0; /* emerald-200 */
+  color: #064e3b; /* emerald-900 */
+}
+
+.cr-landing :focus-visible {
+  outline: 2px solid #047857; /* emerald-700 */
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+.cr-landing a:not([class*="no-underline"]) {
+  text-underline-offset: 0.2em;
+}
+
+/* Chip row scrolls sideways on phones without a visible scrollbar */
+.cr-chip-row {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.cr-chip-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* Remove the 300ms tap delay and the grey flash on the 3D canvas */
+.cr-scene,
+.cr-scene canvas {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Stacked (phone/tablet) layout: soften the top edge of the scene box into the page */
+.cr-scene-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+}

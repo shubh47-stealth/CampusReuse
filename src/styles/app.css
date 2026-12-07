@@ -1,0 +1,90 @@
+/* App-wide foundations (Phase 4). Imported once from main.jsx.
+   Schibsted Grotesk is self-hosted from /public/fonts (variable font: one file serves every weight). */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/schibsted-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/schibsted-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: #f9fafb; /* gray-50, as before */
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+::selection {
+  background: #a7f3d0; /* emerald-200 */
+  color: #064e3b; /* emerald-900 */
+}
+
+/* Keyboard focus ring in the brand colour; mouse clicks don't show it */
+:focus-visible {
+  outline: 2px solid #047857; /* emerald-700 */
+  outline-offset: 2px;
+}
+
+input,
+textarea,
+select {
+  caret-color: #047857;
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+/* Prices, counts and times line up */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mobile tab bar (components/AppNav.jsx) sits over the bottom of the page */
+@media (max-width: 767px) {
+  body[data-tabbar="on"] #root {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Loading skeleton shimmer (components/Skeleton.jsx) */
+.cr-skeleton {
+  background: linear-gradient(90deg, #eef0f2 0%, #f6f7f8 40%, #eef0f2 80%);
+  background-size: 300% 100%;
+  animation: cr-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes cr-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-skeleton {
+    animation: none;
+  }
+}
