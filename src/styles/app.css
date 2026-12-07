@@ -27,7 +27,7 @@ html {
 }
 
 body {
-  background: #f9fafb; /* gray-50, as before */
+  background: #f5f0e6; /* gray-50: cream paper */
 }
 
 h1,
@@ -37,20 +37,20 @@ h3 {
 }
 
 ::selection {
-  background: #a7f3d0; /* emerald-200 */
-  color: #064e3b; /* emerald-900 */
+  background: #aecdb7; /* emerald-200 */
+  color: #0b2e1a; /* emerald-900 */
 }
 
 /* Keyboard focus ring in the brand colour; mouse clicks don't show it */
 :focus-visible {
-  outline: 2px solid #047857; /* emerald-700 */
+  outline: 2px solid #17512f; /* emerald-700 */
   outline-offset: 2px;
 }
 
 input,
 textarea,
 select {
-  caret-color: #047857;
+  caret-color: #17512f;
 }
 
 a {
@@ -71,7 +71,7 @@ a {
 
 /* Loading skeleton shimmer (components/Skeleton.jsx) */
 .cr-skeleton {
-  background: linear-gradient(90deg, #eef0f2 0%, #f6f7f8 40%, #eef0f2 80%);
+  background: linear-gradient(90deg, #ebe4d6 0%, #f4efe5 40%, #ebe4d6 80%);
   background-size: 300% 100%;
   animation: cr-shimmer 1.4s ease-in-out infinite;
 }

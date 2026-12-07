@@ -1,6 +1,7 @@
 // Lost & Found report card. Same actions as ReportCard (contact the reporter, find matches,
 // mark returned with undo, delete, report abuse), with the place and the tag up front.
 // Pass `match` ({ score, reasons }) on the matches page to show why it might match.
+import NewBadge from "../motion/NewBadge";
 import { Link } from "react-router-dom";
 import { CheckCircle, MapPin, MessageCircle, ScanSearch, Trash2 } from "lucide-react";
 import FlagButton from "../FlagButton";
@@ -96,15 +97,11 @@ export default function LostFoundCard({ report, currentUid, match }) {
         {isOwner && report.status === "open" && !match && (
           <Link
             to={`/lost-found/matches/${report.id}`}
-            className="mt-3 inline-flex items-center gap-1.5 self-start text-sm font-medium text-emerald-700 hover:underline"
+            className="mt-1.5 inline-flex items-center gap-1.5 self-start py-1.5 text-sm font-medium text-emerald-700 hover:underline"
           >
             <ScanSearch className="h-4 w-4" aria-hidden="true" />
             Find possible matches
-            {fresh > 0 && (
-              <span className="tabular rounded-full bg-red-600 px-1.5 py-px text-[11px] font-semibold text-white">
-                {fresh} new
-              </span>
-            )}
+            <NewBadge count={fresh} />
           </Link>
         )}
 

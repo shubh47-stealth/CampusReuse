@@ -60,7 +60,15 @@ function UnreadBadge({ count, className = "", label }) {
           aria-label={label || `${count} unread conversation${count === 1 ? "" : "s"}`}
           className={`tabular flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold leading-none text-white ring-2 ring-white ${className}`}
         >
-          {count > 9 ? "9+" : count}
+          {/* re-keyed so the number pops when it changes, not only when the badge first appears */}
+          <motion.span
+            key={count}
+            initial={{ scale: 0.6 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", bounce: 0.45, duration: 0.35 }}
+          >
+            {count > 9 ? "9+" : count}
+          </motion.span>
         </motion.span>
       )}
     </AnimatePresence>
@@ -276,7 +284,7 @@ function MobileTabBar({ section, unreadCount, matchCount = 0 }) {
 
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-gray-50 md:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="flex h-16 items-stretch">
@@ -335,7 +343,7 @@ export default function AppNav() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white">
+      <header className="sticky top-0 z-40 border-b border-gray-200 bg-gray-50">
         <nav aria-label="Main" className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 md:h-16">
           <div className="flex items-center gap-6">
             <Link to="/" className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.01em] text-gray-900">

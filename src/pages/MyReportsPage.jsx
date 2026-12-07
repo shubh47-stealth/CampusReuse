@@ -2,7 +2,8 @@
 // with how many possible matches each open report has and how many are new.
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "motion/react";
+import { LayoutGroup, motion } from "motion/react";
+import NewBadge from "../components/motion/NewBadge";
 import { CircleAlert, MapPin, Plus, Search, Sparkles, Trash2, Undo2 } from "lucide-react";
 import { deleteReport, markReturned } from "../services/lostFoundService";
 import { useMatchAlerts } from "../components/matches/matchAlertsContext";
@@ -21,7 +22,13 @@ function ReportRow({ report, matches, fresh, pending, onReturned, onUndo, onDele
   const isLost = report.type === "lost";
   const open = report.status === "open";
   return (
-    <li className="flex flex-wrap items-center gap-4 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+    // layoutId lets the row glide into the Returned group once its undo window ends
+    <motion.li
+      layout="position"
+      layoutId={`my-report-${report.id}`}
+      transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+      className="flex flex-wrap items-center gap-4 rounded-2xl border border-gray-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)]"
+    >
       <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100">
         {report.imageUrl ? (
           <img src={report.imageUrl} alt="" className="h-full w-full object-cover" />
@@ -30,7 +37,7 @@ function ReportRow({ report, matches, fresh, pending, onReturned, onUndo, onDele
         )}
       </div>
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[10rem] flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="truncate font-semibold text-gray-900">{report.title}</h2>
           <span
@@ -66,11 +73,7 @@ function ReportRow({ report, matches, fresh, pending, onReturned, onUndo, onDele
               : matches === 0
                 ? "No matches yet"
                 : `${matches} possible match${matches === 1 ? "" : "es"}`}
-            {fresh > 0 && (
-              <span className="tabular rounded-full bg-red-600 px-1.5 py-px text-[11px] font-semibold text-white">
-                {fresh} new
-              </span>
-            )}
+            <NewBadge count={fresh} />
           </Link>
         )}
       </div>
@@ -95,7 +98,7 @@ function ReportRow({ report, matches, fresh, pending, onReturned, onUndo, onDele
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
-    </li>
+    </motion.li>
   );
 }
 
@@ -144,7 +147,7 @@ export default function MyReportsPage() {
         </div>
         <Link
           to="/lost-found/new"
-          className="flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97]"
+          className="flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Report an item
@@ -175,6 +178,7 @@ export default function MyReportsPage() {
           </p>
         </div>
       ) : (
+        <LayoutGroup>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="space-y-8">
           {open.length > 0 && (
             <section>
@@ -189,6 +193,7 @@ export default function MyReportsPage() {
             </section>
           )}
         </motion.div>
+        </LayoutGroup>
       )}
     </div>
   );

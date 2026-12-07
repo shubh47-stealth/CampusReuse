@@ -4,28 +4,33 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { RoundedBox } from "@react-three/drei";
 
-// Palette: the app's emerald + neutrals (Tailwind emerald-50..800, gray-800)
+// Palette: forest green, cream and sand, with the coral, mustard and blue accents
+// kept to the objects themselves
 const mat = (color, extra = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0, ...extra });
 
 const M = {
-  emerald: mat("#059669"),
-  emeraldLight: mat("#34d399"),
-  emeraldDark: mat("#047857"),
-  emeraldDeep: mat("#065f46"),
-  mint: mat("#d1fae5"),
-  white: mat("#ffffff", { roughness: 0.7 }),
-  paper: mat("#f4f4ef", { roughness: 0.9 }),
-  ink: mat("#1f2937", { roughness: 0.6 }),
-  steel: mat("#cfd5d2", { roughness: 0.3, metalness: 0.65 }),
+  emerald: mat("#20603a"),
+  emeraldLight: mat("#4e8d64"),
+  emeraldDark: mat("#17512f"),
+  emeraldDeep: mat("#103f24"),
+  mint: mat("#d5e5d9"),
+  white: mat("#fbf8f1", { roughness: 0.7 }),
+  paper: mat("#f3eee2", { roughness: 0.9 }),
+  ink: mat("#1a1814", { roughness: 0.6 }),
+  steel: mat("#cfc8ba", { roughness: 0.3, metalness: 0.65 }),
+  coral: mat("#e8603f"),
+  mustard: mat("#ebb431"),
+  blue: mat("#3c6fd8"),
+  blueDark: mat("#2d57b0"),
 };
 
 const S = { castShadow: true, receiveShadow: true };
 
 function Books() {
   const books = [
-    { y: 0, w: 1.15, h: 0.22, d: 0.82, r: 0.05, m: M.emerald },
-    { y: 0.225, w: 1.02, h: 0.2, d: 0.76, r: -0.14, m: M.white },
+    { y: 0, w: 1.15, h: 0.22, d: 0.82, r: 0.05, m: M.coral },
+    { y: 0.225, w: 1.02, h: 0.2, d: 0.76, r: -0.14, m: M.mustard },
     { y: 0.43, w: 0.92, h: 0.18, d: 0.7, r: 0.2, m: M.emeraldDeep },
   ];
   return (
@@ -48,7 +53,7 @@ function Books() {
 function Pencil() {
   return (
     <group rotation={[0.2, 0.6, -0.95]}>
-      <mesh material={M.emerald} {...S}>
+      <mesh material={M.mustard} {...S}>
         <cylinderGeometry args={[0.085, 0.085, 1.1, 6]} />
       </mesh>
       <mesh material={M.paper} position={[0, 0.66, 0]} {...S}>
@@ -75,7 +80,7 @@ function Headphones() {
       </mesh>
       {[-1, 1].map((side) => (
         <group key={side} position={[side * 0.5, -0.05, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <mesh material={M.emeraldDeep} {...S}>
+          <mesh material={M.mustard} {...S}>
             <cylinderGeometry args={[0.22, 0.22, 0.16, 28]} />
           </mesh>
           <mesh material={M.ink} position={[0, side * -0.1, 0]} rotation={[Math.PI / 2, 0, 0]}>
@@ -153,10 +158,10 @@ function IdCardModel() {
     <group rotation={[0, 0.75, 0.12]} position={[0, -0.25, 0]}>
       <mesh geometry={card} material={M.white} {...S} />
       {/* header band, photo and text lines on the front */}
-      <mesh material={M.emerald} position={[0, 0.27, 0.019]}>
+      <mesh material={M.mustard} position={[0, 0.27, 0.019]}>
         <planeGeometry args={[0.78, 0.2]} />
       </mesh>
-      <mesh material={M.mint} position={[-0.18, -0.02, 0.019]}>
+      <mesh material={M.coral} position={[-0.18, -0.02, 0.019]}>
         <planeGeometry args={[0.24, 0.3]} />
       </mesh>
       {[0.06, -0.04, -0.14].map((y, i) => (
@@ -224,14 +229,14 @@ function Bottle() {
   }, []);
   return (
     <group position={[0, -0.6, 0]} rotation={[0, 0, -0.12]}>
-      <mesh geometry={body} material={M.emerald} {...S} />
+      <mesh geometry={body} material={M.coral} {...S} />
       <mesh material={M.white} position={[0, 0.45, 0]} {...S}>
         <cylinderGeometry args={[0.305, 0.305, 0.28, 40]} />
       </mesh>
       <mesh material={M.white} position={[0, 1.13, 0]} {...S}>
         <cylinderGeometry args={[0.19, 0.19, 0.2, 32]} />
       </mesh>
-      <mesh material={M.emeraldDeep} position={[0, 1.28, 0]} rotation={[0, 0, Math.PI / 2]} {...S}>
+      <mesh material={M.ink} position={[0, 1.28, 0]} rotation={[0, 0, Math.PI / 2]} {...S}>
         <torusGeometry args={[0.1, 0.025, 8, 24]} />
       </mesh>
     </group>
@@ -289,9 +294,9 @@ function Tee() {
   }, []);
   return (
     <group rotation={[0.05, 0.7, 0.08]}>
-      <mesh geometry={shirt} material={M.emerald} {...S} />
+      <mesh geometry={shirt} material={M.blue} {...S} />
       {/* pocket */}
-      <mesh material={M.emeraldDark} position={[0.2, 0.08, 0.08]}>
+      <mesh material={M.blueDark} position={[0.2, 0.08, 0.08]}>
         <planeGeometry args={[0.16, 0.16]} />
       </mesh>
     </group>

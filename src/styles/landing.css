@@ -16,12 +16,12 @@
 }
 
 .cr-landing ::selection {
-  background: #a7f3d0; /* emerald-200 */
-  color: #064e3b; /* emerald-900 */
+  background: #aecdb7; /* emerald-200 */
+  color: #0b2e1a; /* emerald-900 */
 }
 
 .cr-landing :focus-visible {
-  outline: 2px solid #047857; /* emerald-700 */
+  outline: 2px solid #17512f; /* emerald-700 */
   outline-offset: 3px;
   border-radius: 0.5rem;
 }

@@ -23,13 +23,13 @@ function makeWindowCanvas(theme) {
   c.width = 64;
   c.height = 64;
   const g = c.getContext("2d");
-  g.fillStyle = "#ffffff";
+  g.fillStyle = "#f0e7d4";
   g.fillRect(0, 0, 64, 64);
   g.fillStyle = theme.window;
   g.fillRect(12, 14, 40, 34);
   g.fillStyle = theme.windowLine;
   g.fillRect(31, 14, 2, 34); // mullion
-  g.fillStyle = "#f4f5f7";
+  g.fillStyle = "#e3d8c1";
   g.fillRect(10, 48, 44, 4); // sill
   return c;
 }
@@ -45,7 +45,7 @@ export default function CampusBlocks({ radius = 7, theme }) {
     const nearItem = (i, j) => ITEMS.some(({ cell: [a, b] }) => Math.abs(a - i) <= 1 && Math.abs(b - j) <= 1);
     const canvas = makeWindowCanvas(theme);
     const cache = new Map();
-    const roof = new THREE.MeshStandardMaterial({ color: "#fafafa", roughness: 0.95 });
+    const roof = new THREE.MeshStandardMaterial({ color: "#f2ead9", roughness: 0.95 });
 
     const facade = (len, h) => {
       const rx = Math.max(1, Math.round(len / 0.2));
@@ -171,7 +171,7 @@ export default function CampusBlocks({ radius = 7, theme }) {
           </mesh>
           <mesh position={[0, PAD_HEIGHT + 0.015, 0]} receiveShadow>
             <cylinderGeometry args={[0.44, 0.44, 0.03, 40]} />
-            <meshStandardMaterial color="#a7f3d0" roughness={0.8} />
+            <meshStandardMaterial color="#d5e5d9" roughness={0.8} />
           </mesh>
         </group>
       ))}

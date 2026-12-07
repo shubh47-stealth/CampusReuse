@@ -19,7 +19,7 @@ function PriceTag({ item }) {
   return (
     <span
       className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${
-        price.kind === "free" ? "bg-emerald-50 text-emerald-800" : "bg-sky-50 text-sky-800"
+        price.kind === "free" ? "bg-emerald-50 text-emerald-800" : "bg-gray-100 text-gray-800"
       }`}
     >
       {price.kind === "swap" && <ArrowLeftRight className="h-3 w-3" aria-hidden="true" />}

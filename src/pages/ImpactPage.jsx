@@ -1,3 +1,4 @@
+import CountUp from "../components/motion/CountUp";
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { loadImpact } from "../services/impactService";
@@ -108,7 +109,9 @@ export default function ImpactPage() {
             {/* The headline figure */}
             <section className="rounded-2xl border border-gray-200/80 bg-white p-6">
               <p className="text-sm text-gray-600">Items kept in use</p>
-              <p className="tabular mt-2 text-6xl font-semibold leading-none text-emerald-700">{data.itemsReused}</p>
+              <p className="tabular mt-2 text-6xl font-semibold leading-none text-emerald-700">
+                <CountUp value={data.itemsReused} />
+              </p>
               <p className="mt-3 max-w-xs text-sm text-gray-600">
                 Sold, given away or swapped between students instead of being thrown out
               </p>

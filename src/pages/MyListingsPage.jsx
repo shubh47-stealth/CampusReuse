@@ -132,7 +132,7 @@ export default function MyListingsPage() {
                 </span>
               )}
 
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[10rem] flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h2 className="font-semibold text-gray-900 truncate">{item.title}</h2>
                   <span className={`rounded-full text-xs font-medium px-2 py-0.5 ${STATUS_STYLES[item.status]}`}>

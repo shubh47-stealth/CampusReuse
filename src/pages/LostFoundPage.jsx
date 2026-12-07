@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CircleAlert, Plus, Search, SearchX, X } from "lucide-react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useAuth } from "../context/AuthContext";
 import { subscribeToReports } from "../services/lostFoundService";
 import LostFoundCard from "../components/lostfound/LostFoundCard";
@@ -193,11 +193,28 @@ export default function LostFoundPage() {
           )}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {current.map((report) => (
-            <LostFoundCard key={report.id} report={report} currentUid={currentUser.uid} />
-          ))}
-        </div>
+        // keyed by tab so switching Lost/Found crossfades the list; a card that's marked
+        // returned shrinks away and the rest close the gap
+        <motion.div
+          key={tab}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          <AnimatePresence mode="popLayout" initial={false}>
+            {current.map((report) => (
+              <motion.div
+                key={report.id}
+                layout
+                exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.18, ease: "easeIn" } }}
+                transition={{ layout: { duration: 0.3, ease: [0.23, 1, 0.32, 1] } }}
+              >
+                <LostFoundCard report={report} currentUid={currentUser.uid} />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
       )}
     </div>
   );

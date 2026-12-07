@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { motion } from "motion/react";
+
 // Messages with day dividers ("Today", "Yesterday", "6 Dec"), consecutive messages from the
 // same person grouped, and the time shown once under each group.
 const GROUP_GAP_MS = 5 * 60 * 1000;
@@ -47,6 +50,8 @@ function arrange(messages, myUid) {
 
 export default function MessageList({ messages, myUid }) {
   const days = arrange(messages, myUid);
+  // Messages already here when the chat opens stay still; only ones that arrive later rise in
+  const [initialIds] = useState(() => new Set(messages.map((m) => m.id)));
   return (
     <div className="space-y-4">
       {days.map((d) => (
@@ -61,8 +66,12 @@ export default function MessageList({ messages, myUid }) {
               {g.messages.map((m, i) => {
                 const last = i === g.messages.length - 1;
                 return (
-                  <div
+                  <motion.div
                     key={m.id}
+                    initial={initialIds.has(m.id) ? false : { opacity: 0, y: 10, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+                    style={{ transformOrigin: g.mine ? "bottom right" : "bottom left" }}
                     className={`max-w-[80%] break-words px-3 py-2 text-sm leading-relaxed sm:max-w-[70%] ${
                       g.mine
                         ? `rounded-2xl bg-emerald-700 text-white ${last ? "rounded-br-md" : ""}`
@@ -70,7 +79,7 @@ export default function MessageList({ messages, myUid }) {
                     }`}
                   >
                     {m.text}
-                  </div>
+                  </motion.div>
                 );
               })}
               <span className="px-1 text-[11px] text-gray-500">
