@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   BarChart3,
   ChevronDown,
+  ClipboardList,
   LogOut,
   MessageCircle,
   Package,
@@ -22,6 +23,7 @@ import { useIsAdmin } from "../hooks/useIsAdmin";
 import { useChats } from "../hooks/useChats";
 import { isUnread } from "../services/chatService";
 import { logOut } from "../services/authService";
+import { useMatchAlerts } from "./matches/matchAlertsContext";
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 
@@ -32,9 +34,12 @@ function sectionOf(pathname) {
   if (pathname.startsWith("/messages") || pathname.startsWith("/chat")) return "messages";
   if (pathname.startsWith("/impact")) return "impact";
   if (pathname.startsWith("/my-listings")) return "mine";
+  if (pathname.startsWith("/my-reports")) return "myreports";
   if (pathname.startsWith("/admin")) return "admin";
   return null;
 }
+
+const matchLabel = (n) => `${n} new possible match${n === 1 ? "" : "es"} for your reports`;
 
 function initials(name) {
   const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
@@ -42,7 +47,7 @@ function initials(name) {
   return ((parts[0][0] || "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
-function UnreadBadge({ count, className = "" }) {
+function UnreadBadge({ count, className = "", label }) {
   return (
     <AnimatePresence>
       {count > 0 && (
@@ -52,7 +57,7 @@ function UnreadBadge({ count, className = "" }) {
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.5, opacity: 0, transition: { duration: 0.12 } }}
           transition={{ type: "spring", bounce: 0.35, duration: 0.35 }}
-          aria-label={`${count} unread conversation${count === 1 ? "" : "s"}`}
+          aria-label={label || `${count} unread conversation${count === 1 ? "" : "s"}`}
           className={`tabular flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold leading-none text-white ring-2 ring-white ${className}`}
         >
           {count > 9 ? "9+" : count}
@@ -68,7 +73,7 @@ const PRIMARY = [
   { key: "impact", to: "/impact", label: "Impact", icon: BarChart3 },
 ];
 
-function DesktopLinks({ section }) {
+function DesktopLinks({ section, matchCount = 0 }) {
   return (
     <ul className="hidden items-center gap-1 md:flex">
       {PRIMARY.map((l) => {
@@ -84,6 +89,9 @@ function DesktopLinks({ section }) {
               }`}
             >
               {l.label}
+              {l.key === "lostfound" && (
+                <UnreadBadge count={matchCount} label={matchLabel(matchCount)} className="ml-1.5 ring-0" />
+              )}
               {active && (
                 <motion.span
                   layoutId="cr-nav-indicator"
@@ -99,7 +107,7 @@ function DesktopLinks({ section }) {
   );
 }
 
-function AccountMenu({ name, email, isAdmin, onLogout, section }) {
+function AccountMenu({ name, email, isAdmin, onLogout, section, matchCount = 0 }) {
   const ref = useRef(null);
   const menuId = useId();
   const { pathname } = useLocation();
@@ -169,6 +177,11 @@ function AccountMenu({ name, email, isAdmin, onLogout, section }) {
               <Package className="h-4 w-4" strokeWidth={1.75} />
               My listings
             </Link>
+            <Link role="menuitem" to="/my-reports" className={itemClass(section === "myreports")}>
+              <ClipboardList className="h-4 w-4" strokeWidth={1.75} />
+              My reports
+              <UnreadBadge count={matchCount} label={matchLabel(matchCount)} className="ml-auto ring-0" />
+            </Link>
             {isAdmin && (
               <Link role="menuitem" to="/admin" className={itemClass(section === "admin")}>
                 <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
@@ -187,7 +200,7 @@ function AccountMenu({ name, email, isAdmin, onLogout, section }) {
   );
 }
 
-function MobileTabBar({ section, unreadCount }) {
+function MobileTabBar({ section, unreadCount, matchCount = 0 }) {
   const { pathname } = useLocation();
   const [postOpenOn, setPostOpenOn] = useState(null);
   const postOpen = postOpenOn === pathname;
@@ -268,7 +281,7 @@ function MobileTabBar({ section, unreadCount }) {
       >
         <div className="flex h-16 items-stretch">
           {tab("market", "/", "Market", ShoppingBag)}
-          {tab("lostfound", "/lost-found", "Lost & Found", Search)}
+          {tab("lostfound", "/lost-found", "Lost & Found", Search, <UnreadBadge count={matchCount} label={matchLabel(matchCount)} className="absolute -right-2.5 -top-1.5" />)}
           <div className="flex flex-1 items-center justify-center">
             <button
               type="button"
@@ -296,6 +309,7 @@ export default function AppNav() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { isAdmin } = useIsAdmin(currentUser?.uid);
+  const { totalNew: matchCount } = useMatchAlerts();
 
   const unreadCount = currentUser ? chats.filter((c) => isUnread(c, currentUser.uid)).length : 0;
   const section = sectionOf(pathname);
@@ -328,7 +342,7 @@ export default function AppNav() {
               <Recycle className="h-6 w-6 text-emerald-600" strokeWidth={2} />
               CampusReuse
             </Link>
-            {currentUser && <DesktopLinks section={section} />}
+            {currentUser && <DesktopLinks section={section} matchCount={matchCount} />}
           </div>
 
           {currentUser ? (
@@ -350,6 +364,7 @@ export default function AppNav() {
                 isAdmin={isAdmin}
                 onLogout={handleLogout}
                 section={section}
+                matchCount={matchCount}
               />
             </div>
           ) : (
@@ -368,7 +383,7 @@ export default function AppNav() {
         </nav>
       </header>
 
-      {showTabBar && <MobileTabBar section={section} unreadCount={unreadCount} />}
+      {showTabBar && <MobileTabBar section={section} unreadCount={unreadCount} matchCount={matchCount} />}
     </>
   );
 }

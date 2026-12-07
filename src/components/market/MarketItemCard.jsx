@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { ArrowLeftRight, CheckCircle, MessageCircle, Trash2 } from "lucide-react";
 import FlagButton from "../FlagButton";
 import { setItemStatus, deleteItem } from "../../services/itemService";
+import { useUndoable } from "../../hooks/useUndoable";
+import UndoNotice from "../UndoNotice";
 import CategoryIcon from "./CategoryIcon";
 import { initials, priceInfo, timeAgo } from "./marketMeta";
 
@@ -29,14 +31,10 @@ function PriceTag({ item }) {
 export default function MarketItemCard({ item, currentUid }) {
   const isOwner = item.ownerId === currentUid;
 
-  async function handleSold() {
-    try {
-      await setItemStatus(item.id, "sold");
-    } catch (err) {
-      console.error(err);
-      alert("Could not update this listing.");
-    }
-  }
+  // "Sold" is final in the database, so the save waits a few seconds with an Undo button
+  const sold = useUndoable(() => setItemStatus(item.id, "sold"), {
+    onError: () => alert("Could not update this listing."),
+  });
 
   async function handleDelete() {
     if (!window.confirm("Delete this listing?")) return;
@@ -49,7 +47,8 @@ export default function MarketItemCard({ item, currentUid }) {
   }
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-shadow duration-200 ease-out hover:shadow-[0_6px_20px_-8px_rgba(16,24,40,0.16)]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-shadow duration-200 ease-out hover:shadow-[0_6px_20px_-8px_rgba(16,24,40,0.16)]">
+      {sold.pending && <UndoNotice label="Marked as sold" onUndo={sold.undo} />}
       <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
         {item.imageUrl ? (
           <img
@@ -100,7 +99,7 @@ export default function MarketItemCard({ item, currentUid }) {
           {isOwner ? (
             <>
               <button
-                onClick={handleSold}
+                onClick={sold.start}
                 className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-gray-300 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 ${press}`}
               >
                 <CheckCircle className="h-4 w-4" aria-hidden="true" />
@@ -116,7 +115,7 @@ export default function MarketItemCard({ item, currentUid }) {
             </>
           ) : (
             <Link
-              to={`/chat/${item.ownerId}`}
+              to={`/chat/${item.ownerId}?item=${item.id}`}
               className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-50 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-100 ${press}`}
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />

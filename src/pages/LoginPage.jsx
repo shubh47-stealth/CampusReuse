@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Mail, Lock, LogIn } from "lucide-react";
 import { logIn, friendlyAuthError } from "../services/authService";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -16,7 +17,10 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       await logIn(email.trim(), password);
-      navigate("/");
+      // Go back to the page that sent them here (ProtectedRoute passes it), else home
+      const from = location.state?.from;
+      const target = from?.pathname ? `${from.pathname}${from.search || ""}${from.hash || ""}` : "/";
+      navigate(target.startsWith("/") && !target.startsWith("//") ? target : "/", { replace: true });
     } catch (err) {
       setError(friendlyAuthError(err));
     } finally {

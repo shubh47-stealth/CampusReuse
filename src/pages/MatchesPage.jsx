@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { getReport, subscribeToReports } from "../services/lostFoundService";
 import { rankMatches } from "../services/matchService";
 import ReportCard from "../components/ReportCard";
+import { useMatchAlerts } from "../components/matches/matchAlertsContext";
 
 export default function MatchesPage() {
   const { reportId } = useParams();
@@ -56,12 +57,19 @@ export default function MatchesPage() {
   }, [report]);
 
   const matches = report && candidates ? rankMatches(report, candidates) : null;
+
+  // Opening this page counts its matches as seen, which clears the "new match" badge
+  const { markSeen } = useMatchAlerts();
+  const matchIds = matches ? matches.map((m) => m.report.id).join(",") : "";
+  useEffect(() => {
+    if (report && matchIds) markSeen(report.id, matchIds.split(","));
+  }, [report, matchIds, markSeen]);
   const isLost = report?.type === "lost";
 
   return (
     <div className="max-w-6xl mx-auto p-6">
       <Link
-        to="/lost-found"
+        to={report ? `/lost-found?tab=${report.type}` : "/lost-found"}
         className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-900 mb-4"
       >
         <ArrowLeft className="h-4 w-4" />

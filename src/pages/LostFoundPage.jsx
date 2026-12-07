@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Plus, Search, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { subscribeToReports } from "../services/lostFoundService";
@@ -19,7 +19,9 @@ function makeMatcher(queryText) {
 
 export default function LostFoundPage() {
   const { currentUser } = useAuth();
-  const [tab, setTab] = useState("lost"); // "lost" | "found"
+  // ?tab=found opens the Found tab (used after posting a found report)
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState(searchParams.get("tab") === "found" ? "found" : "lost"); // "lost" | "found"
   const [search, setSearch] = useState("");
   const [lost, setLost] = useState(null); // null = still loading
   const [found, setFound] = useState(null);

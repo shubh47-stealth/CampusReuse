@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useToast } from "../components/toast/toastContext";
 import { useAuth } from "../context/AuthContext";
 import { LF_CATEGORIES, createReport } from "../services/lostFoundService";
 import { MAX_IMAGE_BYTES, uploadImage } from "../services/imageService";
@@ -17,6 +18,7 @@ function today() {
 
 export default function ReportItemPage() {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const { currentUser, profile } = useAuth();
 
   const [form, setForm] = useState({
@@ -90,8 +92,10 @@ export default function ReportItemPage() {
         imageUrl,
       });
 
-      await createReport(currentUser, profile, { ...form, imageUrl, tags });
-      navigate("/lost-found");
+      const ref = await createReport(currentUser, profile, { ...form, imageUrl, tags });
+      // Show the new report's possible matches straight away, with a confirmation
+      toast({ message: `Your ${form.type} report is posted. Here are possible matches.` });
+      navigate(`/lost-found/matches/${ref.id}`);
     } catch (err) {
       console.error(err);
       setError("Could not submit the report. Please try again.");

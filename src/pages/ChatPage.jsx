@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Send } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -9,6 +9,8 @@ import {
   subscribeToMessages,
 } from "../services/chatService";
 import { getPublicProfile } from "../services/profileService";
+import { readChatSubject, saveChatSubject } from "../services/chatContextService";
+import ChatSubjectCard from "../components/ChatSubjectCard";
 
 export default function ChatPage() {
   const { otherUid } = useParams();
@@ -20,6 +22,22 @@ export default function ChatPage() {
   const [error, setError] = useState("");
   const [otherProfile, setOtherProfile] = useState(null);
   const bottomRef = useRef(null);
+
+  // Which listing or report this chat is about: from the link (?item= / ?report=),
+  // otherwise the last one remembered on this device for this person
+  const [searchParams] = useSearchParams();
+  const linked = searchParams.get("item")
+    ? { kind: "item", id: searchParams.get("item") }
+    : searchParams.get("report")
+      ? { kind: "report", id: searchParams.get("report") }
+      : null;
+  const subject = linked || (currentUser ? readChatSubject(currentUser.uid, otherUid) : null);
+  const linkedKey = linked ? `${linked.kind}:${linked.id}` : "";
+  useEffect(() => {
+    if (!currentUser || !linkedKey) return;
+    const [kind, id] = linkedKey.split(":");
+    saveChatSubject(currentUser.uid, otherUid, { kind, id });
+  }, [currentUser, otherUid, linkedKey]);
 
   useEffect(() => {
     if (!currentUser || otherUid === currentUser.uid) return;
@@ -108,6 +126,15 @@ export default function ChatPage() {
             </h1>
           </div>
         </div>
+
+        {subject && (
+          <ChatSubjectCard
+            kind={subject.kind}
+            id={subject.id}
+            showSuggestion={messages.length === 0 && !text}
+            onSuggest={setText}
+          />
+        )}
 
         {error && (
           <div role="alert" className="mx-4 mt-3 rounded-lg bg-red-50 text-red-700 text-sm px-3 py-2">

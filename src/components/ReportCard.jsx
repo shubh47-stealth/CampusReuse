@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { Search, MessageCircle, CheckCircle, Trash2, MapPin, Sparkles } from "lucide-react";
 import FlagButton from "./FlagButton";
 import { markReturned, deleteReport } from "../services/lostFoundService";
+import { useUndoable } from "../hooks/useUndoable";
+import UndoNotice from "./UndoNotice";
 
 function formatDate(dateString) {
   if (!dateString) return "";
@@ -15,14 +17,10 @@ export default function ReportCard({ report, currentUid }) {
   const isOwner = report.reporterId === currentUid;
   const isLost = report.type === "lost";
 
-  async function handleReturned() {
-    try {
-      await markReturned(report.id);
-    } catch (err) {
-      console.error(err);
-      alert("Could not update this report.");
-    }
-  }
+  // "Returned" is final in the database, so the save waits a few seconds with an Undo button
+  const returned = useUndoable(() => markReturned(report.id), {
+    onError: () => alert("Could not update this report."),
+  });
 
   async function handleDelete() {
     if (!window.confirm("Delete this report?")) return;
@@ -35,7 +33,8 @@ export default function ReportCard({ report, currentUid }) {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+    <div className="relative bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col">
+      {returned.pending && <UndoNotice label="Marked as returned" onUndo={returned.undo} />}
       <div className="h-40 bg-gray-100 flex items-center justify-center">
         {report.imageUrl ? (
           <img src={report.imageUrl} alt={report.title} className="h-full w-full object-cover" />
@@ -97,7 +96,7 @@ export default function ReportCard({ report, currentUid }) {
           {isOwner ? (
             <>
               <button
-                onClick={handleReturned}
+                onClick={returned.start}
                 className="flex-1 flex items-center justify-center gap-1 rounded-lg border border-gray-300 text-sm py-2 hover:bg-gray-50"
               >
                 <CheckCircle className="h-4 w-4" />
@@ -113,7 +112,7 @@ export default function ReportCard({ report, currentUid }) {
             </>
           ) : (
             <Link
-              to={`/chat/${report.reporterId}`}
+              to={`/chat/${report.reporterId}?report=${report.id}`}
               className="flex-1 flex items-center justify-center gap-1 rounded-lg bg-emerald-600 text-white text-sm py-2 hover:bg-emerald-700"
             >
               <MessageCircle className="h-4 w-4" />

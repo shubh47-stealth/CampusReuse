@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Package, Plus, Trash2 } from "lucide-react";
+import { Package, Plus, Trash2, Undo2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { deleteItem, setItemStatus, subscribeToMyItems } from "../services/itemService";
+import { useUndoQueue } from "../hooks/useUndoable";
 
 const STATUS_STYLES = {
   active: "bg-emerald-50 text-emerald-700",
@@ -42,6 +43,9 @@ export default function MyListingsPage() {
       }
     );
   }, [currentUser.uid]);
+
+  // "Sold" is final in the database, so it waits a few seconds with an Undo button first
+  const soldQueue = useUndoQueue({ onError: () => setError("Could not update that listing.") });
 
   async function changeStatus(id, status) {
     setError("");
@@ -136,11 +140,26 @@ export default function MyListingsPage() {
                     Relist
                   </button>
                 )}
-                {item.status !== "sold" && (
-                  <button onClick={() => changeStatus(item.id, "sold")} className={btn}>
-                    Mark sold
-                  </button>
-                )}
+                {item.status !== "sold" &&
+                  (soldQueue.pendingKeys.has(item.id) ? (
+                    <button
+                      onClick={() => soldQueue.cancel(item.id)}
+                      className={`${btn} inline-flex items-center gap-1 border-emerald-600 text-emerald-800`}
+                    >
+                      <Undo2 className="h-4 w-4" aria-hidden="true" />
+                      Undo sold
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        setError("");
+                        soldQueue.schedule(item.id, () => setItemStatus(item.id, "sold"));
+                      }}
+                      className={btn}
+                    >
+                      Mark sold
+                    </button>
+                  ))}
                 <button
                   onClick={() => remove(item.id)}
                   aria-label="Delete listing"

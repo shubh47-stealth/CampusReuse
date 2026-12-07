@@ -15,10 +15,15 @@ import AppNav from "./components/AppNav";
 import PageTransition from "./components/PageTransition";
 import ProtectedRoute from "./components/ProtectedRoute";
 import HomeRoute from "./components/HomeRoute";
+import ToastProvider from "./components/toast/ToastProvider";
+import MatchAlertsProvider from "./components/matches/MatchAlertsProvider";
+import MyReportsPage from "./pages/MyReportsPage";
 
 export default function App() {
   return (
     <BrowserRouter>
+      <ToastProvider>
+      <MatchAlertsProvider>
       <AppNav />
       <PageTransition>
       <Routes>
@@ -84,6 +89,14 @@ export default function App() {
           }
         />
         <Route
+          path="/my-reports"
+          element={
+            <ProtectedRoute>
+              <MyReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/messages"
           element={
             <ProtectedRoute>
@@ -101,6 +114,8 @@ export default function App() {
         />
       </Routes>
       </PageTransition>
+      </MatchAlertsProvider>
+      </ToastProvider>
     </BrowserRouter>
   );
 }
