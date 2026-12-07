@@ -62,7 +62,7 @@ export default function MarketplacePage() {
     <div className="max-w-6xl mx-auto p-6">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Marketplace</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Marketplace</h1>
           <p className="text-sm text-gray-500">
             Buy, sell and swap items around campus
           </p>

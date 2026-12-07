@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import {
-  ArrowRight,
+  Mail,
   Camera,
   Flag,
   Handshake,
@@ -85,7 +85,7 @@ export default function LandingSections() {
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:px-8 md:py-28 lg:grid-cols-[minmax(0,2fr)_minmax(0,0.8fr)] lg:gap-16 lg:px-12">
           <div className="lg:order-2">
             <h2 className="text-4xl font-semibold leading-[1.05] tracking-[-0.03em] text-gray-900 md:text-5xl">
-              Two ways things change hands.
+              Two ways things change hands
             </h2>
             <p className="mt-5 max-w-[34ch] text-lg leading-relaxed text-gray-600">
               Sell what you are done with, or reunite something lost with its owner. Both happen between
@@ -104,7 +104,7 @@ export default function LandingSections() {
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 md:px-8 md:py-24 lg:grid-cols-2 lg:px-12">
           <div>
             <h2 className="max-w-[16ch] text-4xl font-semibold leading-[1.05] tracking-[-0.03em] md:text-5xl">
-              Only for {college} students.
+              Only for {college} students
             </h2>
             <p className="mt-5 max-w-[42ch] text-lg leading-relaxed text-emerald-100">
               Everyone you meet here signed up with a verified @{COLLEGE_DOMAIN} email, so the person
@@ -113,14 +113,14 @@ export default function LandingSections() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/signup"
-                className="group inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-[15px] font-semibold text-emerald-900 transition-[background-color,transform] duration-150 hover:bg-emerald-50 active:scale-[0.97]"
+                className="inline-flex items-center gap-2 rounded-lg bg-white px-[18px] py-2.5 text-[15px] font-semibold text-emerald-900 transition-[background-color,transform] duration-150 hover:bg-emerald-50 active:scale-[0.98]"
               >
+                <Mail className="h-4 w-4 text-emerald-700" strokeWidth={2} aria-hidden="true" />
                 Create your account
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
               <Link
                 to="/login"
-                className="rounded-xl px-4 py-3 text-[15px] font-semibold text-emerald-50 transition-colors hover:text-white"
+                className="rounded-lg px-4 py-2.5 text-[15px] font-semibold text-emerald-50 transition-colors hover:text-white"
               >
                 I already have one
               </Link>
@@ -150,7 +150,7 @@ export default function LandingSections() {
             <Recycle className="h-5 w-5 text-emerald-400" />
             CampusReuse
           </span>
-          <span>Made for students of {college}.</span>
+          <span>Made for students of {college}</span>
           <div className="flex gap-5">
             <Link to="/login" className="hover:text-white">
               Log in

@@ -111,7 +111,7 @@ export default function ReportItemPage() {
   return (
     <div className="max-w-xl mx-auto p-6">
       <div className="bg-white rounded-2xl shadow-lg p-8">
-        <h1 className="text-2xl font-bold text-gray-900">Report an item</h1>
+        <h1 className="text-2xl font-semibold text-gray-900">Report an item</h1>
         <p className="text-sm text-gray-500 mt-1 mb-6">
           Describe it so the right person can recognise it
         </p>

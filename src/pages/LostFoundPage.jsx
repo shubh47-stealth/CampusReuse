@@ -91,7 +91,7 @@ export default function LostFoundPage() {
     <div className="max-w-6xl mx-auto p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Lost &amp; Found</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">Lost &amp; Found</h1>
           <p className="text-sm text-gray-500">Help items find their way back to their owners</p>
         </div>
         <Link

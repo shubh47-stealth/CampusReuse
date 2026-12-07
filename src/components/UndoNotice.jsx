@@ -11,7 +11,7 @@ export default function UndoNotice({ label, onUndo }) {
       animate={{ opacity: 1 }}
       transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
       role="status"
-      className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-white/90 px-4 text-center backdrop-blur-[2px]"
+      className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-white/95 px-4 text-center"
     >
       <p className="text-sm font-medium text-gray-900">{label}</p>
       <button

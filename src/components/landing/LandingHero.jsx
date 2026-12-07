@@ -213,7 +213,7 @@ export default function LandingHero() {
           Log in
         </Link>
       </div>
-      <p className="mt-4 text-sm text-gray-500">For verified @{COLLEGE_DOMAIN} accounts only.</p>
+      <p className="mt-4 text-sm text-gray-500">For verified @{COLLEGE_DOMAIN} accounts only</p>
     </motion.div>
   );
 

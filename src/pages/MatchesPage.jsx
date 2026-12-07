@@ -79,7 +79,7 @@ export default function MatchesPage() {
         Back to Lost &amp; Found
       </Link>
 
-      <h1 className="text-2xl font-bold text-gray-900">Possible matches</h1>
+      <h1 className="text-2xl font-semibold text-gray-900">Possible matches</h1>
 
       {report ? (
         <div className="mt-3 mb-6 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-gray-200 bg-white px-4 py-3">

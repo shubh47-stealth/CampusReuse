@@ -28,6 +28,23 @@ function PriceTag({ item }) {
   );
 }
 
+function CategoryLabel({ item, className = "" }) {
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-xs font-medium text-gray-700 ${className}`}>
+      <CategoryIcon category={item.category} className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+      {item.category}
+    </span>
+  );
+}
+
+function OwnerLabel({ className = "" }) {
+  return (
+    <span className={`rounded-full bg-gray-900/80 px-2.5 py-1 text-xs font-medium text-white ${className}`}>
+      Your listing
+    </span>
+  );
+}
+
 export default function MarketItemCard({ item, currentUid }) {
   const isOwner = item.ownerId === currentUid;
 
@@ -47,31 +64,21 @@ export default function MarketItemCard({ item, currentUid }) {
   }
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-shadow duration-200 ease-out hover:shadow-[0_6px_20px_-8px_rgba(16,24,40,0.16)]">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-shadow duration-200 ease-out hover:shadow-[0_6px_20px_-8px_rgba(16,24,40,0.16)]">
       {sold.pending && <UndoNotice label="Marked as sold" onUndo={sold.undo} />}
-      <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
-        {item.imageUrl ? (
-          <img
-            src={item.imageUrl}
-            alt={item.title}
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-emerald-50/60">
-            <CategoryIcon category={item.category} className="h-9 w-9 text-emerald-700/35" strokeWidth={1.5} aria-hidden="true" />
-          </div>
-        )}
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium text-gray-700 shadow-sm">
-          <CategoryIcon category={item.category} className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-          {item.category}
-        </span>
-        {isOwner && (
-          <span className="absolute right-3 top-3 rounded-full bg-gray-900/80 px-2.5 py-1 text-xs font-medium text-white">
-            Your listing
-          </span>
-        )}
-      </div>
+      {item.imageUrl ? (
+        <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
+          <img src={item.imageUrl} alt={item.title} loading="lazy" className="h-full w-full object-cover" />
+          <CategoryLabel item={item} className="absolute left-3 top-3 shadow-sm" />
+          {isOwner && <OwnerLabel className="absolute right-3 top-3" />}
+        </div>
+      ) : (
+        // No photo: a compact header instead of a large empty box
+        <div className="flex items-center justify-between gap-3 px-4 pt-4">
+          <CategoryLabel item={item} className="border border-gray-200" />
+          {isOwner && <OwnerLabel />}
+        </div>
+      )}
 
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-3">

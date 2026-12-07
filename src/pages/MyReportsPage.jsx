@@ -139,7 +139,7 @@ export default function MyReportsPage() {
     <div className="mx-auto max-w-3xl p-6">
       <div className="mb-6 flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">My reports</h1>
+          <h1 className="text-2xl font-semibold text-gray-900">My reports</h1>
           <p className="text-sm text-gray-500">Things you lost or found, and their possible matches</p>
         </div>
         <Link
