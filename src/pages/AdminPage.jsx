@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ShieldCheck, Trash2, Check, Package, Search } from "lucide-react";
+import { Trash2, Check, Package, Search, ShieldCheck } from "lucide-react";
+import { Skeleton } from "../components/Skeleton";
 import { useAuth } from "../context/AuthContext";
 import { useIsAdmin } from "../hooks/useIsAdmin";
 import {
@@ -52,14 +53,14 @@ function FlagGroupCard({ group, adminUid, onError }) {
   const owner = target ? target.ownerName || target.reporterName : null;
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex gap-4">
-      <div className="h-20 w-20 shrink-0 rounded-lg bg-gray-100 flex items-center justify-center overflow-hidden">
-        {target?.imageUrl ? (
-          <img src={target.imageUrl} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <Icon className="h-6 w-6 text-gray-300" />
-        )}
-      </div>
+    <div className="bg-white rounded-2xl border border-gray-200/80 shadow-[0_1px_2px_rgba(16,24,40,0.04)] p-4 flex gap-4">
+      {target?.imageUrl ? (
+        <img src={target.imageUrl} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+      ) : (
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-gray-50">
+          <Icon className="h-5 w-5 text-gray-400" strokeWidth={1.5} aria-hidden="true" />
+        </span>
+      )}
 
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
@@ -69,7 +70,7 @@ function FlagGroupCard({ group, adminUid, onError }) {
           </span>
         </div>
 
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="text-sm text-gray-500 mt-1">
           {kindLabel}
           {owner ? ` · posted by ${owner}` : ""}
         </p>
@@ -85,7 +86,7 @@ function FlagGroupCard({ group, adminUid, onError }) {
 
         <div className="flex flex-wrap gap-1 mt-2">
           {Object.entries(group.reasons).map(([reason, n]) => (
-            <span key={reason} className="rounded-full bg-gray-100 text-gray-600 text-[11px] px-2 py-0.5">
+            <span key={reason} className="rounded-md bg-gray-100 text-gray-700 text-xs px-1.5 py-0.5">
               {REASON_LABELS[reason] || reason}
               {n > 1 ? ` ×${n}` : ""}
             </span>
@@ -97,18 +98,18 @@ function FlagGroupCard({ group, adminUid, onError }) {
             <button
               onClick={handleRemove}
               disabled={busy}
-              className="flex items-center gap-1 rounded-lg bg-red-600 text-white text-sm px-3 py-1.5 hover:bg-red-700 disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-white text-sm font-medium text-red-700 px-3 py-1.5 hover:bg-red-50 disabled:opacity-50 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
               Remove
             </button>
           )}
           <button
             onClick={() => run(dismissFlags)}
             disabled={busy || target === undefined}
-            className="flex items-center gap-1 rounded-lg border border-gray-300 text-sm px-3 py-1.5 hover:bg-gray-50 disabled:opacity-50"
+            className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 px-3 py-1.5 hover:bg-gray-50 disabled:opacity-50 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
           >
-            <Check className="h-4 w-4" />
+            <Check className="h-4 w-4" aria-hidden="true" />
             {target === null ? "Clear reports" : "Dismiss reports"}
           </button>
         </div>
@@ -141,11 +142,23 @@ function FlagQueue({ adminUid }) {
   return (
     <>
       {error && (
-        <p className="mb-4 rounded-lg bg-red-50 text-red-700 text-sm px-3 py-2">{error}</p>
+        <p role="alert" className="mb-4 rounded-lg bg-red-50 text-red-700 text-sm px-3 py-2">{error}</p>
       )}
-      {loading && <p className="text-gray-500">Loading...</p>}
+      {loading && (
+        <div role="status" aria-label="Loading flagged items" className="space-y-4">
+          {[0, 1].map((i) => (
+            <Skeleton key={i} className="h-32 rounded-2xl" />
+          ))}
+        </div>
+      )}
       {!loading && groups.length === 0 && !error && (
-        <p className="text-gray-500">Nothing to review. All reports are handled.</p>
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50">
+            <ShieldCheck className="h-6 w-6 text-emerald-700" aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 font-semibold text-gray-900">Nothing to review</h2>
+          <p className="mt-1 text-sm text-gray-500">All reports are handled</p>
+        </div>
       )}
       <div className="space-y-4">
         {groups.map((g) => (
@@ -160,12 +173,19 @@ export default function AdminPage() {
   const { currentUser } = useAuth();
   const { isAdmin, loading } = useIsAdmin(currentUser.uid);
 
-  if (loading) return <p className="max-w-3xl mx-auto p-6 text-gray-500">Loading...</p>;
+  if (loading) {
+    return (
+      <div role="status" aria-label="Loading" className="max-w-3xl mx-auto p-6 space-y-4">
+        <Skeleton className="h-7 w-40" />
+        <Skeleton className="h-32 rounded-2xl" />
+      </div>
+    );
+  }
 
   if (!isAdmin) {
     return (
       <div className="max-w-3xl mx-auto p-6">
-        <h1 className="text-2xl font-bold text-gray-900">Not authorised</h1>
+        <h1 className="text-2xl font-semibold text-gray-900">Not authorised</h1>
         <p className="text-gray-500 mt-1">This page is for moderators only.</p>
       </div>
     );
@@ -174,10 +194,7 @@ export default function AdminPage() {
   return (
     <div className="max-w-3xl mx-auto p-6">
       <div className="mb-6">
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
-          <ShieldCheck className="h-6 w-6 text-emerald-600" />
-          Moderation
-        </h1>
+        <h1 className="text-2xl font-semibold text-gray-900">Moderation</h1>
         <p className="text-sm text-gray-500">
           Listings and reports that students have flagged, most reported first
         </p>
