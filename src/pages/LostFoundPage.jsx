@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Plus, Search, X } from "lucide-react";
+import { CircleAlert, Plus, Search, SearchX, X } from "lucide-react";
+import { motion } from "motion/react";
 import { useAuth } from "../context/AuthContext";
 import { subscribeToReports } from "../services/lostFoundService";
-import ReportCard from "../components/ReportCard";
+import LostFoundCard from "../components/lostfound/LostFoundCard";
+import { CardSkeleton } from "../components/Skeleton";
 
 // Every word typed must appear somewhere in the report (case-insensitive)
 function makeMatcher(queryText) {
@@ -58,12 +60,32 @@ export default function LostFoundPage() {
   const otherList = tab === "lost" ? filteredFound : filteredLost;
   const otherCount = otherList ? otherList.length : 0;
 
-  const tabClass = (active) =>
-    `px-4 py-2 text-sm font-medium rounded-lg transition ${
-      active ? "bg-emerald-600 text-white" : "bg-white text-gray-600 border border-gray-300 hover:bg-gray-50"
-    }`;
-
-  const countLabel = (list) => (searching && list ? ` (${list.length})` : "");
+  const tabButton = (value, label, list) => {
+    const active = tab === value;
+    return (
+      <button
+        type="button"
+        role="tab"
+        aria-selected={active}
+        onClick={() => setTab(value)}
+        className={`relative rounded-md px-4 py-1.5 text-sm font-medium transition-colors duration-150 ${
+          active ? "text-gray-900" : "text-gray-500 hover:text-gray-800"
+        }`}
+      >
+        {active && (
+          <motion.span
+            layoutId="cr-lf-tab"
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+            className="absolute inset-0 rounded-md bg-white shadow-sm"
+          />
+        )}
+        <span className="relative">
+          {label}
+          {list && <span className="tabular ml-1.5 text-gray-400">{list.length}</span>}
+        </span>
+      </button>
+    );
+  };
 
   return (
     <div className="max-w-6xl mx-auto p-6">
@@ -74,73 +96,97 @@ export default function LostFoundPage() {
         </div>
         <Link
           to="/lost-found/new"
-          className="flex items-center gap-1 rounded-lg bg-emerald-600 text-white px-4 py-2 text-sm font-medium hover:bg-emerald-700"
+          className="flex items-center gap-1.5 rounded-lg bg-emerald-700 text-white px-4 py-2 text-sm font-medium hover:bg-emerald-800 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4" aria-hidden="true" />
           Report an item
         </Link>
       </div>
 
-      <div className="relative mb-4">
-        <Search className="absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div
+        role="tablist"
+        aria-label="Report type"
+        className="inline-flex shrink-0 self-start rounded-lg border border-gray-200 bg-gray-100/80 p-0.5 sm:order-2 sm:self-auto"
+      >
+        {tabButton("lost", "Lost", filteredLost)}
+        {tabButton("found", "Found", filteredFound)}
+      </div>
+      <div className="relative flex-1">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search by item, colour, place... (e.g. blue bottle, calculator, library)"
+          placeholder="Search by item, colour or place"
           aria-label="Search lost and found reports"
-          className="w-full rounded-lg border border-gray-300 bg-white pl-10 pr-10 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          className="w-full rounded-lg border border-gray-300 bg-white pl-9 pr-9 py-2 text-sm placeholder:text-gray-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
         />
         {searching && (
           <button
             onClick={() => setSearch("")}
             aria-label="Clear search"
-            className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-700"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:text-gray-700"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         )}
       </div>
-
-      <div className="flex flex-wrap items-center gap-3 mb-6">
-        <div className="flex gap-2">
-          <button onClick={() => setTab("lost")} className={tabClass(tab === "lost")}>
-            Lost{countLabel(filteredLost)}
-          </button>
-          <button onClick={() => setTab("found")} className={tabClass(tab === "found")}>
-            Found{countLabel(filteredFound)}
-          </button>
-        </div>
       </div>
 
       {error && (
-        <div role="alert" className="mb-4 rounded-lg bg-red-50 text-red-700 text-sm px-4 py-3">
+        <div role="alert" className="mb-4 flex items-center gap-2 rounded-lg bg-red-50 text-red-700 text-sm px-4 py-3">
+          <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
           {error}
         </div>
       )}
 
       {current === null ? (
-        <p className="text-gray-500">Loading reports...</p>
+        <div role="status" aria-label="Loading reports" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <CardSkeleton key={i} />
+          ))}
+        </div>
       ) : current.length === 0 ? (
-        <div className="text-center text-gray-500 py-16">
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-16 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50">
+            {searching ? (
+              <SearchX className="h-6 w-6 text-emerald-700" aria-hidden="true" />
+            ) : (
+              <Search className="h-6 w-6 text-emerald-700" aria-hidden="true" />
+            )}
+          </span>
           {searching ? (
             <>
-              <p>
-                No {tab} reports match &ldquo;{search.trim()}&rdquo;.
-              </p>
-              {otherCount > 0 && (
+              <h2 className="mt-4 font-semibold text-gray-900">
+                No {tab} reports match &ldquo;{search.trim()}&rdquo;
+              </h2>
+              {otherCount > 0 ? (
                 <button
                   onClick={() => setTab(otherTab)}
-                  className="mt-2 text-emerald-600 font-medium hover:underline"
+                  className="mt-4 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition-[background-color,transform] duration-150 ease-out hover:bg-gray-50 active:scale-[0.97]"
                 >
                   See {otherCount} match{otherCount === 1 ? "" : "es"} in {otherTab === "found" ? "Found" : "Lost"}
                 </button>
+              ) : (
+                <p className="mt-1 text-sm text-gray-500">Try a colour, a brand or the place it was</p>
               )}
             </>
           ) : (
             <>
-              <p>No {tab} reports right now.</p>
-              <Link to="/lost-found/new" className="text-emerald-600 font-medium hover:underline">
+              <h2 className="mt-4 font-semibold text-gray-900">
+                {tab === "lost" ? "Nothing reported lost right now" : "Nothing reported found right now"}
+              </h2>
+              <p className="mt-1 max-w-sm text-sm text-gray-500">
+                {tab === "lost"
+                  ? "If you lose something on campus, post it here so whoever finds it can reach you."
+                  : "Found something that isn't yours? Post it here and the owner can claim it."}
+              </p>
+              <Link
+                to="/lost-found/new"
+                className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white transition-[background-color,transform] duration-150 ease-out hover:bg-emerald-800 active:scale-[0.97]"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
                 Report an item
               </Link>
             </>
@@ -149,7 +195,7 @@ export default function LostFoundPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {current.map((report) => (
-            <ReportCard key={report.id} report={report} currentUid={currentUser.uid} />
+            <LostFoundCard key={report.id} report={report} currentUid={currentUser.uid} />
           ))}
         </div>
       )}

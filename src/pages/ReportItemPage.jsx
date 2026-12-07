@@ -5,9 +5,11 @@ import { useAuth } from "../context/AuthContext";
 import { LF_CATEGORIES, createReport } from "../services/lostFoundService";
 import { MAX_IMAGE_BYTES, uploadImage } from "../services/imageService";
 import { analyzeReport } from "../services/aiService";
+import ReportTypePicker from "../components/lostfound/ReportTypePicker";
+import PhotoPicker from "../components/market/PhotoPicker";
 
 const inputClass =
-  "w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500";
+  "w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600";
 
 function today() {
   const d = new Date();
@@ -105,19 +107,6 @@ export default function ReportItemPage() {
   }
 
   const isLost = form.type === "lost";
-  const typeButton = (value, label) => (
-    <button
-      type="button"
-      onClick={() => setForm((f) => ({ ...f, type: value }))}
-      className={`flex-1 rounded-lg py-2 text-sm font-medium border transition ${
-        form.type === value
-          ? "bg-emerald-600 text-white border-emerald-600"
-          : "bg-white text-gray-600 border-gray-300 hover:bg-gray-50"
-      }`}
-    >
-      {label}
-    </button>
-  );
 
   return (
     <div className="max-w-xl mx-auto p-6">
@@ -134,10 +123,7 @@ export default function ReportItemPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="flex gap-3">
-            {typeButton("lost", "I lost something")}
-            {typeButton("found", "I found something")}
-          </div>
+          <ReportTypePicker value={form.type} onChange={(type) => setForm((f) => ({ ...f, type }))} />
 
           <div>
             <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
@@ -226,27 +212,8 @@ export default function ReportItemPage() {
             <label htmlFor="photo" className="block text-sm font-medium text-gray-700 mb-1">
               Photo (optional)
             </label>
-            {preview ? (
-              <div className="flex items-center gap-3">
-                <img src={preview} alt="Preview" className="h-24 w-24 rounded-lg object-cover" />
-                <button
-                  type="button"
-                  onClick={removeImage}
-                  className="text-sm text-gray-500 hover:text-red-600"
-                >
-                  Remove
-                </button>
-              </div>
-            ) : (
-              <input
-                id="photo"
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-                className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 file:px-3 file:py-2 file:cursor-pointer"
-              />
-            )}
-            <p className="text-xs text-gray-400 mt-2">
+            <PhotoPicker id="photo" preview={preview} onChange={handleImageChange} onRemove={removeImage} />
+            <p className="text-xs text-gray-500 mt-2">
               Reports are analysed by Google&apos;s Gemini AI to suggest matches. Please don&apos;t
               upload photos that show ID cards, names or other personal details.
             </p>
@@ -255,9 +222,9 @@ export default function ReportItemPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-emerald-600 text-white font-medium py-2.5 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed transition"
+            className="w-full rounded-lg bg-emerald-700 text-white font-medium py-2.5 hover:bg-emerald-800 disabled:opacity-60 disabled:cursor-not-allowed transition-[background-color,transform] duration-150 ease-out active:scale-[0.98]"
           >
-            {submitting ? "Submitting and analysing..." : "Submit report"}
+            {submitting ? "Posting and checking for matches…" : "Post report"}
           </button>
         </form>
       </div>
