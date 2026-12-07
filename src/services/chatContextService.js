@@ -16,7 +16,8 @@ const key = (myUid, otherUid) => `cr-chat-about:${myUid}:${otherUid}`;
 export function readChatSubject(myUid, otherUid) {
   try {
     const v = JSON.parse(localStorage.getItem(key(myUid, otherUid)) || "null");
-    return v && (v.kind === "item" || v.kind === "report") && typeof v.id === "string" ? v : null;
+    if (!v || (v.kind !== "item" && v.kind !== "report") || typeof v.id !== "string") return null;
+    return { kind: v.kind, id: v.id, title: typeof v.title === "string" ? v.title.slice(0, 80) : undefined };
   } catch {
     return null;
   }

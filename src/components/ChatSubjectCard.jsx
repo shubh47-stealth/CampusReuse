@@ -1,6 +1,6 @@
 // Pinned card at the top of a chat showing the listing or report it's about,
 // plus a suggested first message when the conversation is empty.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight, MapPin, Package, Search } from "lucide-react";
 import { getChatSubject } from "../services/chatContextService";
 
@@ -30,14 +30,24 @@ function describe(kind, s) {
   };
 }
 
-export default function ChatSubjectCard({ kind, id, showSuggestion, onSuggest }) {
+export default function ChatSubjectCard({ kind, id, showSuggestion, onSuggest, onLoaded }) {
   const [state, setState] = useState({ key: null, subject: null, missing: false });
   const key = `${kind}:${id}`;
+
+  // Tell the page the title once loaded, so the inbox can show what the chat is about
+  const onLoadedRef = useRef(onLoaded);
+  useEffect(() => {
+    onLoadedRef.current = onLoaded;
+  });
 
   useEffect(() => {
     let cancelled = false;
     getChatSubject(kind, id)
-      .then((s) => !cancelled && setState({ key, subject: s, missing: !s }))
+      .then((s) => {
+        if (cancelled) return;
+        setState({ key, subject: s, missing: !s });
+        if (s?.title) onLoadedRef.current?.(s.title);
+      })
       .catch(() => !cancelled && setState({ key, subject: null, missing: true }));
     return () => {
       cancelled = true;
