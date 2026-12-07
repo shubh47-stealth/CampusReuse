@@ -88,3 +88,12 @@ a {
     animation: none;
   }
 }
+
+/* Sideways-scrolling chip rows on phones, without a visible scrollbar */
+.cr-chip-scroll {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.cr-chip-scroll::-webkit-scrollbar {
+  display: none;
+}

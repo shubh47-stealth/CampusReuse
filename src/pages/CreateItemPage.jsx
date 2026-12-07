@@ -3,9 +3,11 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { CATEGORIES, createItem } from "../services/itemService";
 import { MAX_IMAGE_BYTES, uploadImage } from "../services/imageService";
+import ListingTypePicker from "../components/market/ListingTypePicker";
+import PhotoPicker from "../components/market/PhotoPicker";
 
 const inputClass =
-  "w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500";
+  "w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600";
 
 export default function CreateItemPage() {
   const navigate = useNavigate();
@@ -132,41 +134,28 @@ export default function CreateItemPage() {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">
-                Category
-              </label>
-              <select
-                id="category"
-                value={form.category}
-                onChange={update("category")}
-                className={`${inputClass} bg-white`}
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="listingType" className="block text-sm font-medium text-gray-700 mb-1">
-                Type
-              </label>
-              <select
-                id="listingType"
-                value={form.listingType}
-                onChange={update("listingType")}
-                className={`${inputClass} bg-white`}
-              >
-                <option value="sell">Sell</option>
-                <option value="free">Give away free</option>
-                <option value="swap">Swap</option>
-              </select>
-            </div>
+          <div>
+            <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">
+              Category
+            </label>
+            <select
+              id="category"
+              value={form.category}
+              onChange={update("category")}
+              className={`${inputClass} bg-white`}
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
           </div>
+
+          <ListingTypePicker
+            value={form.listingType}
+            onChange={(listingType) => setForm((f) => ({ ...f, listingType }))}
+          />
 
           {form.listingType === "sell" && (
             <div>
@@ -189,32 +178,18 @@ export default function CreateItemPage() {
             <label htmlFor="photo" className="block text-sm font-medium text-gray-700 mb-1">
               Photo (optional)
             </label>
-            {preview ? (
-              <div className="flex items-center gap-3">
-                <img src={preview} alt="Preview" className="h-24 w-24 rounded-lg object-cover" />
-                <button
-                  type="button"
-                  onClick={removeImage}
-                  className="text-sm text-gray-500 hover:text-red-600"
-                >
-                  Remove
-                </button>
-              </div>
-            ) : (
-              <input
-                id="photo"
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-                className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 file:px-3 file:py-2 file:cursor-pointer"
-              />
-            )}
+            <PhotoPicker
+              id="photo"
+              preview={preview}
+              onChange={handleImageChange}
+              onRemove={removeImage}
+            />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-emerald-600 text-white font-medium py-2.5 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed transition"
+            className="w-full rounded-lg bg-emerald-700 text-white font-medium py-2.5 hover:bg-emerald-800 disabled:opacity-60 disabled:cursor-not-allowed transition-[background-color,transform] duration-150 ease-out active:scale-[0.98]"
           >
             {submitting ? "Posting..." : "Post listing"}
           </button>
