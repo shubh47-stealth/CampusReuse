@@ -33,6 +33,16 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
+    // A map pin: exactly { lat, lng }, both numbers within the real range
+    function validPin(pin) {
+      return pin is map
+        && pin.keys().hasOnly(['lat', 'lng'])
+        && pin.keys().hasAll(['lat', 'lng'])
+        && pin.lat is number && pin.lng is number
+        && pin.lat >= -90 && pin.lat <= 90
+        && pin.lng >= -180 && pin.lng <= 180;
+    }
+
     function isChatMember(chatId) {
       return signedIn() &&
         request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
@@ -102,13 +112,17 @@ service cloud.firestore {
                     && request.resource.data.title.size() <= 80
                     && (!('tags' in request.resource.data)
                         || (request.resource.data.tags is list
-                            && request.resource.data.tags.size() <= 8));
+                            && request.resource.data.tags.size() <= 8))
+                    // Optional map pin: { lat, lng } with real coordinates
+                    && (!('pin' in request.resource.data) || validPin(request.resource.data.pin));
       // The reporter can close their own open report; "returned" is final.
       allow update: if signedIn()
                     && resource.data.reporterId == request.auth.uid
                     && resource.data.status == 'open'
                     && request.resource.data.reporterId == resource.data.reporterId
-                    && request.resource.data.status in ['open', 'returned'];
+                    && request.resource.data.status in ['open', 'returned']
+                    // the pin can't be moved or added after the report is posted
+                    && request.resource.data.get('pin', null) == resource.data.get('pin', null);
       allow delete: if (signedIn() && resource.data.reporterId == request.auth.uid)
                     || isAdmin();
     }

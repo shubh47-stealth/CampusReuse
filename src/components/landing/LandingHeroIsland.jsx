@@ -8,7 +8,6 @@ import { ArrowRight, Mail, X } from "lucide-react";
 import { SPOTS } from "./spots";
 import { COLLEGE_DOMAIN } from "../../config/college";
 import SceneFallback from "./SceneFallback";
-import { SCENE_THEME as theme } from "./sceneTheme";
 
 const IslandScene = lazy(() => import("./IslandScene"));
 
@@ -213,7 +212,7 @@ export default function LandingHeroIsland() {
 
   if (compact) {
     return (
-      <section ref={sectionRef} className="relative pt-20" style={{ background: theme.bg }}>
+      <section ref={sectionRef} className="relative pt-20" style={{ background: "var(--landing-bg)" }}>
         <div className="mx-auto max-w-3xl px-5 pt-6 md:px-8">{copy}</div>
         <div className="relative mt-4 h-[56svh] min-h-[380px] max-h-[560px]">
           <div className="absolute inset-0" role="img" aria-label={sceneLabel}>
@@ -240,7 +239,7 @@ export default function LandingHeroIsland() {
     <section
       ref={sectionRef}
       className="relative h-[100svh] min-h-[720px] max-h-[1100px] overflow-hidden"
-      style={{ background: theme.bg }}
+      style={{ background: "var(--landing-bg)" }}
     >
       <div className="absolute bottom-20 right-0 top-20 w-[50%] xl:w-[52%]" role="img" aria-label={sceneLabel}>
         {scene}

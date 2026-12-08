@@ -24,6 +24,7 @@ import { useChats } from "../hooks/useChats";
 import { isUnread } from "../services/chatService";
 import { logOut } from "../services/authService";
 import { useMatchAlerts } from "./matches/matchAlertsContext";
+import ThemeToggle from "./ThemeToggle";
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
 
@@ -355,6 +356,7 @@ export default function AppNav() {
 
           {currentUser ? (
             <div className="flex items-center gap-1 sm:gap-2">
+              <ThemeToggle />
               <NavLink
                 to="/messages"
                 aria-current={section === "messages" ? "page" : undefined}
@@ -377,6 +379,7 @@ export default function AppNav() {
             </div>
           ) : (
             <div className="flex items-center gap-1 text-[15px]">
+              <ThemeToggle />
               <Link to="/login" className="rounded-lg px-3 py-2 font-medium text-gray-700 transition-colors hover:text-gray-900">
                 Log in
               </Link>

@@ -7,6 +7,7 @@ import { MAX_IMAGE_BYTES, uploadImage } from "../services/imageService";
 import { analyzeReport } from "../services/aiService";
 import ReportTypePicker from "../components/lostfound/ReportTypePicker";
 import PhotoPicker from "../components/market/PhotoPicker";
+import PinPicker from "../components/maps/PinPicker";
 
 const inputClass =
   "w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600";
@@ -31,6 +32,7 @@ export default function ReportItemPage() {
     location: "",
     date: today(),
   });
+  const [pin, setPin] = useState(null); // optional map pin
   const [imageFile, setImageFile] = useState(null);
   const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
@@ -94,7 +96,7 @@ export default function ReportItemPage() {
         imageUrl,
       });
 
-      const ref = await createReport(currentUser, profile, { ...form, imageUrl, tags });
+      const ref = await createReport(currentUser, profile, { ...form, imageUrl, tags, pin });
       // Show the new report's possible matches straight away, with a confirmation
       toast({ message: `Your ${form.type} report is posted. Here are possible matches.` });
       navigate(`/lost-found/matches/${ref.id}`);
@@ -207,6 +209,8 @@ export default function ReportItemPage() {
               placeholder="e.g. Block A common room, library 2nd floor"
             />
           </div>
+
+          <PinPicker value={pin} onChange={setPin} type={form.type} />
 
           <div>
             <label htmlFor="photo" className="block text-sm font-medium text-gray-700 mb-1">

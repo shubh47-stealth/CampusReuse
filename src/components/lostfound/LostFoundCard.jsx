@@ -14,6 +14,7 @@ import ReportIcon from "./ReportIcon";
 import ReportTag from "./ReportTag";
 import MatchEvidence from "./MatchEvidence";
 import { shortDate } from "./lfMeta";
+import { isValidPin, mapsLink } from "../../services/geo";
 
 const press = "transition-[background-color,color,border-color,transform] duration-150 ease-out active:scale-[0.97]";
 
@@ -66,6 +67,18 @@ export default function LostFoundCard({ report, currentUid, match }) {
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
             <span>{report.location}</span>
           </p>
+        )}
+
+        {isValidPin(report.pin) && (
+          <a
+            href={mapsLink(report.pin)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex items-center gap-1 self-start text-xs font-medium text-emerald-700 hover:underline"
+          >
+            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            Open pin on OpenStreetMap
+          </a>
         )}
 
         {report.description && (

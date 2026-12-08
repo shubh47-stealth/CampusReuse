@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CircleAlert, Plus, Search, SearchX, X } from "lucide-react";
+import { CircleAlert, List, Map as MapIcon, Plus, Search, SearchX, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useAuth } from "../context/AuthContext";
 import { subscribeToReports } from "../services/lostFoundService";
 import LostFoundCard from "../components/lostfound/LostFoundCard";
 import { CardSkeleton } from "../components/Skeleton";
+import ReportsMap from "../components/maps/ReportsMap";
 
 // Every word typed must appear somewhere in the report (case-insensitive)
 function makeMatcher(queryText) {
@@ -25,6 +26,7 @@ export default function LostFoundPage() {
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState(searchParams.get("tab") === "found" ? "found" : "lost"); // "lost" | "found"
   const [search, setSearch] = useState("");
+  const [view, setView] = useState(searchParams.get("view") === "map" ? "map" : "list"); // "list" | "map"
   const [lost, setLost] = useState(null); // null = still loading
   const [found, setFound] = useState(null);
   const [error, setError] = useState("");
@@ -94,19 +96,41 @@ export default function LostFoundPage() {
           <h1 className="text-2xl font-semibold text-gray-900">Lost &amp; Found</h1>
           <p className="text-sm text-gray-500">Help items find their way back to their owners</p>
         </div>
-        <Link
-          to="/lost-found/new"
-          className="flex items-center gap-1.5 rounded-lg bg-emerald-700 text-white px-4 py-2 text-sm font-medium hover:bg-emerald-800 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Report an item
-        </Link>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-lg border border-gray-200 bg-gray-100/80 p-0.5" role="group" aria-label="View">
+            {[
+              ["list", "List", List],
+              ["map", "Map", MapIcon],
+            ].map(([value, label, Icon]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={view === value}
+                onClick={() => setView(value)}
+                className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors duration-150 ${
+                  view === value ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-800"
+                }`}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                {label}
+              </button>
+            ))}
+          </div>
+          <Link
+            to="/lost-found/new"
+            className="flex items-center gap-1.5 rounded-lg bg-emerald-700 text-white px-4 py-2 text-sm font-medium hover:bg-emerald-800 transition-[background-color,transform] duration-150 ease-out active:scale-[0.97]"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Report an item
+          </Link>
+        </div>
       </div>
 
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
       <div
         role="tablist"
         aria-label="Report type"
+        hidden={view === "map"}
         className="inline-flex shrink-0 self-start rounded-lg border border-gray-200 bg-gray-100/80 p-0.5 sm:order-2 sm:self-auto"
       >
         {tabButton("lost", "Lost", filteredLost)}
@@ -141,7 +165,9 @@ export default function LostFoundPage() {
         </div>
       )}
 
-      {current === null ? (
+      {view === "map" ? (
+        <ReportsMap lost={filteredLost} found={filteredFound} currentUid={currentUser.uid} />
+      ) : current === null ? (
         <div role="status" aria-label="Loading reports" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }, (_, i) => (
             <CardSkeleton key={i} />
