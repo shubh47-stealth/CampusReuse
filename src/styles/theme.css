@@ -48,17 +48,17 @@
   color-scheme: light;
 }
 .dark {
-  --c-gray-50: 20 18 16;
-  --c-gray-100: 32 29 25;
-  --c-gray-200: 46 42 36;
-  --c-gray-300: 64 58 50;
-  --c-gray-400: 94 87 76;
-  --c-gray-500: 148 139 123;
-  --c-gray-600: 176 166 148;
-  --c-gray-700: 203 193 175;
-  --c-gray-800: 222 214 199;
-  --c-gray-900: 241 235 224;
-  --c-gray-950: 250 246 238;
+  --c-gray-50: 18 19 20;
+  --c-gray-100: 34 35 38;
+  --c-gray-200: 45 47 50;
+  --c-gray-300: 60 62 66;
+  --c-gray-400: 90 93 98;
+  --c-gray-500: 141 144 149;
+  --c-gray-600: 170 173 177;
+  --c-gray-700: 198 200 203;
+  --c-gray-800: 221 223 225;
+  --c-gray-900: 239 240 241;
+  --c-gray-950: 248 249 249;
   --c-emerald-50: 20 38 27;
   --c-emerald-100: 26 51 36;
   --c-emerald-200: 36 80 58;
@@ -92,7 +92,7 @@
   --c-amber-800: 243 212 122;
   --c-amber-900: 246 225 163;
   --c-amber-950: 251 240 207;
-  --c-white: 30 27 23; /* cards and panels */
+  --c-white: 27 28 31; /* cards and panels */
   color-scheme: dark;
 }
 /* White text stays white on coloured buttons */
@@ -104,18 +104,18 @@
 .dark .text-amber-600, .dark .text-amber-700, .dark .text-amber-800, .dark .text-amber-900 { color: #efc550; }
 /* Map tiles: darken OpenStreetMap to match */
 .dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6); }
-.dark .leaflet-container { background: #141210; }
-.dark .leaflet-bar a, .dark .leaflet-container .leaflet-control-attribution { background: #1e1b17; color: #cbc1af; border-color: #2e2a24; }
+.dark .leaflet-container { background: #121314; }
+.dark .leaflet-bar a, .dark .leaflet-container .leaflet-control-attribution { background: #1b1c1f; color: #c6c8cb; border-color: #2d2f32; }
 .dark .leaflet-control-attribution a { color: #8fcca4; }
 /* Hard-coded colours in app.css */
 .dark body { background: rgb(var(--c-gray-50)); }
-.dark .cr-skeleton { background-image: linear-gradient(90deg, #201d19 0%, #2a2621 40%, #201d19 80%); }
+.dark .cr-skeleton { background-image: linear-gradient(90deg, #1f2023 0%, #292a2e 40%, #1f2023 80%); }
 
 /* Form fields without their own background */
 .dark :where(input, textarea, select) { background-color: rgb(var(--c-gray-50)); }
 /* Landing page background (behind the see-through 3D canvas) */
 .cr-landing { --landing-bg: #f3eee3; }
-.dark .cr-landing { --landing-bg: #15130f; }
+.dark .cr-landing { --landing-bg: #121314; }
 /* Brand-green bands on the landing page stay the same green in both themes */
 .dark .cr-landing :is(.bg-emerald-700, .bg-emerald-900) {
   --c-emerald-50: 237 243 238;
