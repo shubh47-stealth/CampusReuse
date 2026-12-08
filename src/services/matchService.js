@@ -1,6 +1,9 @@
 // Scores how likely a lost report and a found report describe the same item.
 // Plain, explainable points (max 100), so students can see why something was suggested.
 
+import { isValidPin, metresBetween } from "./geo";
+import { NEARBY_METRES } from "../config/maps";
+
 export const MATCH_THRESHOLD = 30;
 
 const STOP_WORDS = new Set([
@@ -70,6 +73,15 @@ export function scoreMatch(a, b) {
     }
   }
 
+
+  // Both pinned on the map within about 100 m: +10
+  if (isValidPin(lost.pin) && isValidPin(found.pin)) {
+    const metres = metresBetween(lost.pin, found.pin);
+    if (metres <= NEARBY_METRES) {
+      score += 10;
+      reasons.push(`Pinned ${metres} m apart`);
+    }
+  }
 
   return { score: Math.min(100, score), reasons };
 }

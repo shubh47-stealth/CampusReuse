@@ -12,6 +12,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { db } from "../firebase/config";
+import { isValidPin, roundPin } from "./geo";
 
 export const LF_CATEGORIES = [
   "ID / Cards",
@@ -28,7 +29,7 @@ export const REPORT_TYPES = ["lost", "found"];
 /**
  * Create a lost or found report.
  * `user` is the Firebase auth user, `profile` supplies the reporter name.
- * data: { type, title, description, category, location, date, imageUrl?, tags? }
+ * data: { type, title, description, category, location, date, imageUrl?, tags?, pin? }
  * `tags` are the AI-generated descriptive tags (empty if the AI was unavailable).
  */
 export function createReport(user, profile, data) {
@@ -43,6 +44,8 @@ export function createReport(user, profile, data) {
     date: data.date, // YYYY-MM-DD
     imageUrl: data.imageUrl || null,
     tags: Array.isArray(data.tags) ? data.tags.slice(0, 8) : [],
+    // Optional map pin { lat, lng }, only stored when it is a real coordinate
+    ...(isValidPin(data.pin) ? { pin: roundPin(data.pin) } : {}),
     status: "open",
     createdAt: serverTimestamp(),
   });
