@@ -1,0 +1,137 @@
+/* Light and dark colour sets. Light values are the original brand palette, unchanged. */
+:root {
+  --c-emerald-50: 237 243 238;
+  --c-emerald-100: 213 229 217;
+  --c-emerald-200: 174 205 183;
+  --c-emerald-300: 127 175 142;
+  --c-emerald-400: 78 141 100;
+  --c-emerald-500: 47 113 72;
+  --c-emerald-600: 32 96 58;
+  --c-emerald-700: 23 81 47;
+  --c-emerald-800: 16 63 36;
+  --c-emerald-900: 11 46 26;
+  --c-emerald-950: 6 27 15;
+  --c-gray-50: 245 240 230;
+  --c-gray-100: 236 229 216;
+  --c-gray-200: 224 215 198;
+  --c-gray-300: 202 191 172;
+  --c-gray-400: 156 147 131;
+  --c-gray-500: 111 104 92;
+  --c-gray-600: 87 81 70;
+  --c-gray-700: 66 61 53;
+  --c-gray-800: 44 41 35;
+  --c-gray-900: 26 24 20;
+  --c-gray-950: 15 14 12;
+  --c-red-50: 253 240 236;
+  --c-red-100: 250 220 211;
+  --c-red-200: 245 187 169;
+  --c-red-300: 239 148 120;
+  --c-red-400: 236 122 90;
+  --c-red-500: 232 96 63;
+  --c-red-600: 208 74 43;
+  --c-red-700: 173 59 34;
+  --c-red-800: 140 49 30;
+  --c-red-900: 114 41 27;
+  --c-red-950: 62 19 11;
+  --c-amber-50: 253 246 227;
+  --c-amber-100: 250 234 189;
+  --c-amber-200: 245 216 134;
+  --c-amber-300: 239 197 80;
+  --c-amber-400: 235 180 49;
+  --c-amber-500: 217 154 28;
+  --c-amber-600: 185 123 20;
+  --c-amber-700: 147 95 20;
+  --c-amber-800: 121 77 22;
+  --c-amber-900: 101 63 22;
+  --c-amber-950: 58 33 8;
+  --c-white: 255 255 255;
+  color-scheme: light;
+}
+.dark {
+  --c-gray-50: 20 18 16;
+  --c-gray-100: 32 29 25;
+  --c-gray-200: 46 42 36;
+  --c-gray-300: 64 58 50;
+  --c-gray-400: 94 87 76;
+  --c-gray-500: 148 139 123;
+  --c-gray-600: 176 166 148;
+  --c-gray-700: 203 193 175;
+  --c-gray-800: 222 214 199;
+  --c-gray-900: 241 235 224;
+  --c-gray-950: 250 246 238;
+  --c-emerald-50: 20 38 27;
+  --c-emerald-100: 26 51 36;
+  --c-emerald-200: 36 80 58;
+  --c-emerald-300: 143 204 164;
+  --c-emerald-400: 111 185 139;
+  --c-emerald-500: 79 165 114;
+  --c-emerald-600: 63 149 99;
+  --c-emerald-700: 47 127 80;
+  --c-emerald-800: 58 143 93;
+  --c-emerald-900: 184 226 198;
+  --c-emerald-950: 216 240 224;
+  --c-red-50: 45 23 18;
+  --c-red-100: 61 29 21;
+  --c-red-200: 107 46 31;
+  --c-red-300: 243 165 141;
+  --c-red-400: 239 138 108;
+  --c-red-500: 232 96 63;
+  --c-red-600: 240 142 112;
+  --c-red-700: 243 165 141;
+  --c-red-800: 246 185 165;
+  --c-red-900: 249 207 193;
+  --c-red-950: 253 230 222;
+  --c-amber-50: 43 34 16;
+  --c-amber-100: 58 45 18;
+  --c-amber-200: 106 82 24;
+  --c-amber-300: 239 197 80;
+  --c-amber-400: 235 180 49;
+  --c-amber-500: 217 154 28;
+  --c-amber-600: 232 180 64;
+  --c-amber-700: 239 197 80;
+  --c-amber-800: 243 212 122;
+  --c-amber-900: 246 225 163;
+  --c-amber-950: 251 240 207;
+  --c-white: 30 27 23; /* cards and panels */
+  color-scheme: dark;
+}
+/* White text stays white on coloured buttons */
+.dark .text-white, .dark .hover\:text-white:hover { color: #fff; }
+/* Coloured text on dark cards: use the light end of each colour */
+.dark .text-emerald-600, .dark .text-emerald-700, .dark .text-emerald-800, .dark .text-emerald-900,
+.dark .hover\:text-emerald-700:hover, .dark .hover\:text-emerald-800:hover, .dark .hover\:text-emerald-900:hover { color: #8fcca4; }
+.dark .text-red-600, .dark .text-red-700, .dark .text-red-800, .dark .hover\:text-red-700:hover { color: #f3a58d; }
+.dark .text-amber-600, .dark .text-amber-700, .dark .text-amber-800, .dark .text-amber-900 { color: #efc550; }
+/* Map tiles: darken OpenStreetMap to match */
+.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6); }
+.dark .leaflet-container { background: #141210; }
+.dark .leaflet-bar a, .dark .leaflet-container .leaflet-control-attribution { background: #1e1b17; color: #cbc1af; border-color: #2e2a24; }
+.dark .leaflet-control-attribution a { color: #8fcca4; }
+/* Hard-coded colours in app.css */
+.dark body { background: rgb(var(--c-gray-50)); }
+.dark .cr-skeleton { background-image: linear-gradient(90deg, #201d19 0%, #2a2621 40%, #201d19 80%); }
+
+/* Form fields without their own background */
+.dark :where(input, textarea, select) { background-color: rgb(var(--c-gray-50)); }
+/* Landing page background (behind the see-through 3D canvas) */
+.cr-landing { --landing-bg: #f3eee3; }
+.dark .cr-landing { --landing-bg: #15130f; }
+/* Brand-green bands on the landing page stay the same green in both themes */
+.dark .cr-landing :is(.bg-emerald-700, .bg-emerald-900) {
+  --c-emerald-50: 237 243 238;
+  --c-emerald-100: 213 229 217;
+  --c-emerald-200: 174 205 183;
+  --c-emerald-300: 127 175 142;
+  --c-emerald-400: 78 141 100;
+  --c-emerald-500: 47 113 72;
+  --c-emerald-600: 32 96 58;
+  --c-emerald-700: 23 81 47;
+  --c-emerald-800: 16 63 36;
+  --c-emerald-900: 11 46 26;
+  --c-emerald-950: 6 27 15;
+  --c-white: 255 255 255;
+}
+.dark .cr-landing :is(.bg-emerald-700, .bg-emerald-900) .text-emerald-700 { color: rgb(var(--c-emerald-700)); }
+.dark .cr-landing :is(.bg-emerald-700, .bg-emerald-900) .text-emerald-800 { color: rgb(var(--c-emerald-800)); }
+/* Found pins: a lighter green so they stand out on the dark map */
+.dark .leaflet-marker-icon path[fill="#17512f"] { fill: #4fa572; }

@@ -5,7 +5,7 @@
 // Spread in a diamond so each item has its own patch of sky in the isometric view.
 export const ISLAND_ITEMS = [
   { id: "notes", spot: "books", at: [-3, -3], lift: 1.9, scale: 1 },
-  { id: "headphones", spot: "electronics", at: [2, -3], lift: 1.8, scale: 1.05 },
+  { id: "headphones", spot: "electronics", at: [2, -2], lift: 1.8, scale: 1.05 },
   { id: "books", spot: "books", at: [-3, 2], lift: 1.7, scale: 1 },
   { id: "tee", spot: "clothing", at: [0, -1], lift: 1.9, scale: 1.05 },
   { id: "keys", spot: "idkeys", at: [-1, 1], lift: 1.7, scale: 0.95 },
