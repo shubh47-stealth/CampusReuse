@@ -10,27 +10,28 @@ import ReportItemPage from "./pages/ReportItemPage";
 import MatchesPage from "./pages/MatchesPage";
 import AdminPage from "./pages/AdminPage";
 import ImpactPage from "./pages/ImpactPage";
-import MarketplacePage from "./pages/MarketplacePage";
 import CreateItemPage from "./pages/CreateItemPage";
-import Navbar from "./components/Navbar";
+import AppNav from "./components/AppNav";
+import PageTransition from "./components/PageTransition";
 import ProtectedRoute from "./components/ProtectedRoute";
+import HomeRoute from "./components/HomeRoute";
+import ToastProvider from "./components/toast/ToastProvider";
+import MatchAlertsProvider from "./components/matches/MatchAlertsProvider";
+import MyReportsPage from "./pages/MyReportsPage";
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Navbar />
+      <ToastProvider>
+      <MatchAlertsProvider>
+      <AppNav />
+      <PageTransition>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <MarketplacePage />
-            </ProtectedRoute>
-          }
-        />
+        {/* Logged out: landing page. Otherwise unchanged: ProtectedRoute + MarketplacePage */}
+        <Route path="/" element={<HomeRoute />} />
         <Route
           path="/sell"
           element={
@@ -88,6 +89,14 @@ export default function App() {
           }
         />
         <Route
+          path="/my-reports"
+          element={
+            <ProtectedRoute>
+              <MyReportsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/messages"
           element={
             <ProtectedRoute>
@@ -104,6 +113,9 @@ export default function App() {
           }
         />
       </Routes>
+      </PageTransition>
+      </MatchAlertsProvider>
+      </ToastProvider>
     </BrowserRouter>
   );
 }

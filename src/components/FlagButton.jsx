@@ -46,7 +46,7 @@ export default function FlagButton({ targetType, target }) {
       {!open ? (
         <button
           onClick={() => setOpen(true)}
-          className="flex items-center gap-1 text-xs text-gray-400 hover:text-red-600"
+          className="-my-2 flex items-center gap-1 py-2 text-xs text-gray-400 hover:text-red-600"
         >
           <Flag className="h-3 w-3" />
           Report

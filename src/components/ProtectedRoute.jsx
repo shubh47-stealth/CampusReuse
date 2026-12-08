@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { useIsAdmin } from "../hooks/useIsAdmin";
 import { isCollegeEmail } from "../config/college";
 import VerifyEmailNotice from "./VerifyEmailNotice";
+import { PageSkeleton } from "./Skeleton";
 
 export default function ProtectedRoute({ children }) {
   const { currentUser, loading } = useAuth();
@@ -16,11 +17,7 @@ export default function ProtectedRoute({ children }) {
   );
 
   if (loading || adminLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-gray-500">
-        Loading...
-      </div>
-    );
+    return <PageSkeleton />;
   }
 
   if (!currentUser) {
